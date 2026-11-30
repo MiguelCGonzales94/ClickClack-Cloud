@@ -1,0 +1,14 @@
+== nodo 1: certificado, archivos, imagen y etcd (Sun Nov 29 22:51:00 HPS 2026)
+/etc/clickclak/tls-ha/node.crt: OK
+build exit=0
+patroni 4.0.4
+Miembro nodo1 arrancado. Con los tres en marcha: sh scripts/verificar-ha.sh etcd
+OK     miembros de etcd sanos                           3
++-----------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+|       ENDPOINT        |        ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ERRORS |
++-----------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+| https://10.0.0.4:2379 | f94752df241edd1e |  3.5.21 |   20 kB |     false |      false |         2 |         14 |                 14 |        |
+| https://10.0.0.5:2379 | e32943effad97755 |  3.5.21 |   20 kB |     false |      false |         2 |         14 |                 14 |        |
+| https://10.0.0.6:2379 | eb271fdb3d9bcefd |  3.5.21 |   20 kB |      true |      false |         2 |         14 |                 14 |        |
++-----------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+Sun Nov 29 22:52:28 HPS 2026

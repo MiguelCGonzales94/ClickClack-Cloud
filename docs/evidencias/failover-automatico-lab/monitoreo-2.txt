@@ -1,0 +1,27 @@
+[21:51:05] == 0. Levantando el monitoreo
+NOTICE:  role "monitoreo" has already been granted membership in role "pg_monitor" by role "clickclak"
+  [OK] objetivos arriba (11) (11)
+  [OK] sin alertas con todo sano ()
+  [OK] Grafana responde (200)
+  [OK] tablero cargado (200)
+[21:52:04] == 1. Se apaga el nodo2 (primaria)
+      +27 s  EtcdMiembroCaido
+      +30 s  PatroniMiembroCaido
+      +34 s  BackendCaido
+      +34 s  NodoFueraDelReparto
+      +34 s  PatroniSinLider
+      +34 s  PostgresSinMetricas
+      +40 s  SinPrimaria
+      +44 s  CambioDeLider
+      +64 s  SinReplicaSincrona
+  [OK] alerta PatroniMiembroCaido (si)
+  [OK] alerta EtcdMiembroCaido (si)
+  [OK] alerta PostgresSinMetricas (si)
+  [OK] alerta BackendCaido (si)
+  [OK] alerta NodoFueraDelReparto (si)
+  [OK] alerta SinReplicaSincrona (si)
+  [OK] el tablero ve al nodo1 como primaria (1)
+  [OK] nunca dos líderes (no)
+[21:53:08] == 2. Se enciende el nodo2
+  [OK] las alertas se apagan solas (52 s) (si)
+Comprobaciones fallidas: 0

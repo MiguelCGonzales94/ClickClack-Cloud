@@ -1,0 +1,21 @@
+[20:18:43] == 0. Levantando backends (JDBC_EXTRA='')
+  DB_URL: jdbc:postgresql://pg-nodo1:5432,pg-nodo2:5432/clickclak?targetServerType=primary&connectTimeout=3
+[20:19:17] primaria = nodo2; ambos backends responden 200
+[20:19:32] == 1. Apagón del nodo2 (red, PostgreSQL, etcd y backend)
+[20:19:37] == 2. Esperando (máximo 150 s) a que el backend del nodo1 vuelva a escribir con la nueva primaria
+[20:20:13] nodo1 sirviendo: 40 s
+[20:20:33] == 3. Encendiendo el nodo2
+[20:21:21] == 4. Resultados
+  backend_vuelve_a_servir_s : 40
+  mayor_corte_visto_s       : 44
+  peticiones ok / fallidas  : 79 / 6
+  codigos_distintos_de_401  :  6 000
+  confirmadas / presentes   : 79 / 79
+  nodo_apagado_vuelve_solo  : si
++ Cluster: clickclak (7681934967782821926) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | pg-nodo1 | Leader       | running   |  6 |           |
+| nodo2  | pg-nodo2 | Sync Standby | streaming |  6 |         0 |
++--------+----------+--------------+-----------+----+-----------+
+[20:21:23] APROBADA

@@ -1,0 +1,88 @@
+# Configuración común a los dos nodos. Lo propio de cada nodo y las claves llegan por variables de
+# entorno: PATRONI_NAME, PATRONI_*_CONNECT_ADDRESS, PATRONI_{SUPERUSER,REPLICATION,REWIND}_* y
+# PATRONI_RESTAPI_{USERNAME,PASSWORD}. Los certificados propios los deja entrada.sh en /etc/patroni/tls.
+# LABORATORIO: sin watchdog. Antes de producción hay que añadirlo.
+scope: clickclak
+namespace: /service/
+
+# API de Patroni: HTTPS. Las órdenes que cambian algo (switchover, restart, reinit) exigen las DOS
+# cosas: certificado de cliente firmado por la CA y usuario con clave.
+restapi:
+  listen: 0.0.0.0:8008
+  certfile: /etc/patroni/tls/node.crt
+  keyfile: /etc/patroni/tls/node.key
+  cafile: /etc/patroni/tls/ca.crt
+  verify_client: optional
+
+ctl:
+  cacert: /etc/patroni/tls/ca.crt
+  certfile: /etc/patroni/tls/node.crt
+  keyfile: /etc/patroni/tls/node.key
+
+# etcd con TLS mutuo: solo entra quien presente un certificado firmado por la CA.
+etcd3:
+  hosts: etcd1:2379,etcd2:2379,etcd3:2379
+  protocol: https
+  cacert: /etc/patroni/tls/ca.crt
+  cert: /etc/patroni/tls/node.crt
+  key: /etc/patroni/tls/node.key
+
+# `bootstrap.dcs` solo se aplica al CREAR el clúster; después se cambia con `patronictl edit-config`.
+bootstrap:
+  dcs:
+    ttl: 30
+    loop_wait: 10
+    retry_timeout: 10            # regla: loop_wait + 2 * retry_timeout <= ttl
+    primary_start_timeout: 30    # por defecto 300 s: demasiado para ceder el liderazgo
+    maximum_lag_on_failover: 1048576
+    synchronous_mode: true       # sin strict: si cae la standby, la primaria sigue sola
+    failsafe_mode: false
+    postgresql:
+      use_pg_rewind: true
+      use_slots: true
+      parameters:
+        wal_level: replica
+        hot_standby: "on"
+        wal_log_hints: "on"
+        max_connections: 50
+        max_wal_senders: 5
+        max_replication_slots: 5
+        max_slot_wal_keep_size: 2GB
+        shared_buffers: 128MB
+        effective_cache_size: 512MB
+        work_mem: 4MB
+  initdb:
+    - encoding: UTF8
+    - data-checksums
+  post_bootstrap: /usr/local/bin/post-bootstrap.sh
+
+postgresql:
+  listen: 0.0.0.0:5432
+  data_dir: /var/lib/postgresql/data
+  bin_dir: /usr/lib/postgresql/16/bin
+  pgpass: /tmp/pgpass
+  use_unix_socket: true          # Patroni habla con su PostgreSQL local sin pasar por la red
+  parameters:
+    unix_socket_directories: /var/run/postgresql
+    ssl: "on"
+    ssl_cert_file: /etc/patroni/tls/node.crt
+    ssl_key_file: /etc/patroni/tls/node.key
+    ssl_min_protocol_version: TLSv1.2
+  # Réplica y pg_rewind verifican la cadena y el nombre del otro nodo.
+  authentication:
+    superuser:
+      sslmode: verify-full
+      sslrootcert: /etc/patroni/tls/ca.crt
+    replication:
+      sslmode: verify-full
+      sslrootcert: /etc/patroni/tls/ca.crt
+    rewind:
+      sslmode: verify-full
+      sslrootcert: /etc/patroni/tls/ca.crt
+  # Por red solo se entra cifrado. Patroni reescribe pg_hba.conf con esta lista.
+  pg_hba:
+    - local all all trust
+    - hostnossl all all all reject
+    - hostnossl replication all all reject
+    - hostssl replication replicador all scram-sha-256
+    - hostssl all all all scram-sha-256

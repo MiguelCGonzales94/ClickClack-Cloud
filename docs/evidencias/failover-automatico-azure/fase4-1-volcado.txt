@@ -1,0 +1,18 @@
+== INICIO DE LA VENTANA (Sun Nov 29 23:09:49 HPS 2026)
+respaldos programados en pausa:
+# Respaldo a Azure Blob cada hora (minuto 5) y prueba de restauración los domingos 03:30 UTC.
+#MIGRACION# 5 * * * * sh $HOME/respaldos/respaldar.sh >> $HOME/respaldos/cron.log 2>&1
+#MIGRACION# 30 3 * * 0 sh $HOME/respaldos/restaurar.sh >> $HOME/respaldos/cron.log 2>&1
+4
+clickclak-nodo1: aplicación detenida
+4
+clickclak-nodo2: aplicación detenida
+web: 000
+== volcado en el nodo 2 (Sun Nov 29 23:09:58 HPS 2026)
+Volcado en /home/azureuser/migracion: 67913 bytes, 18 tablas.
+061bc9456ea0df60
+46eabb875458a689
+2bb59e0a18abdac2
+extension btree_gist;extension fuzzystrmatch;extension plpgsql;extension postgis;extension postgis_tiger_geocoder;extension postgis_topology;rol monitoreo f,f,f,t,f;rol respaldo f,f,f,t,f;miembro monitoreo de pg_monitor;miembro respaldo de pg_read_all_data;base.dump: OK
+globales.sql: OK
+antes.txt: OK

@@ -1,0 +1,35 @@
+[22:21:16] == 1 y 2. Usando el volcado de <carpeta temporal fuera del repositorio>
+  volcado: 67913 bytes; roles propios: 2
+[22:21:16] == 3. Clúster nuevo vacío con Patroni
+[22:23:19] == 4. Restaurando en la primaria por TLS
+  entradas del geocodificador omitidas: 8
+[22:23:30] == 5. Verificación
+  tabla asignacion 5 filas
+  tabla bitacora_auditoria 83 filas
+  tabla desafio_webauthn 0 filas
+  tabla dispositivo 1 filas
+  tabla flyway_schema_history 5 filas
+  tabla horario 2 filas
+  tabla incidencia 11 filas
+  tabla incidencia_adjunto 0 filas
+  tabla incidencia_historial 11 filas
+  tabla intento_fallido 7 filas
+  tabla marcacion 23 filas
+  tabla proyecto 3 filas
+  tabla rol 3 filas
+  tabla spatial_ref_sys 8500 filas
+  tabla token_recuperacion 0 filas
+  tabla token_revocado 0 filas
+  tabla ubicacion 3 filas
+  tabla usuario 5 filas
+  elementos comparados: 18 tablas, 12 secuencias, 53 índices, 63 restricciones
+  primaria: contenido idéntico
+  réplica : contenido idéntico
+  versión 16.16, PostGIS 3.7.0, collation 2.41
++ Cluster: clickclak (7713799413044432939) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | pg-nodo1 | Leader       | running   |  1 |           |
+| nodo2  | pg-nodo2 | Sync Standby | streaming |  1 |         0 |
++--------+----------+--------------+-----------+----+-----------+
+[22:23:33] MIGRACIÓN APROBADA

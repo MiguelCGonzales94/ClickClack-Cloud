@@ -1,0 +1,45 @@
+[20:40:12] ===== standby (primaria = nodo2, réplica = nodo1)
+[20:41:23] durante el fallo: nodo1=caído nodo2=f (f = primaria, t = réplica)
+  mayor_corte_de_escritura_s : 9.0
+  confirmadas / presentes    : 82 / 82
+  muestras_con_dos_primarias : 0
+  cluster_sano_al_restaurar  : si   (primaria: nodo2)
+[20:41:43] ===== testigo (primaria = nodo2, réplica = nodo1)
+[20:42:54] durante el fallo: nodo1=t nodo2=f (f = primaria, t = réplica)
+  mayor_corte_de_escritura_s : 0.5
+  confirmadas / presentes    : 279 / 279
+  muestras_con_dos_primarias : 0
+  cluster_sano_al_restaurar  : si   (primaria: nodo2)
+[20:43:07] ===== particion (primaria = nodo2, réplica = nodo1)
+[20:44:19] durante el fallo: nodo1=f nodo2=t (f = primaria, t = réplica)
+  mayor_corte_de_escritura_s : 39.0
+  confirmadas / presentes    : 206 / 206
+  muestras_con_dos_primarias : 0
+  cluster_sano_al_restaurar  : si   (primaria: nodo1)
+[20:44:46] ===== sin-quorum (primaria = nodo1, réplica = nodo2)
+[20:45:58] durante el fallo: nodo1=t nodo2=caído (f = primaria, t = réplica)
+  mayor_corte_de_escritura_s : 65.8
+  confirmadas / presentes    : 59 / 59
+  muestras_con_dos_primarias : 0
+  cluster_sano_al_restaurar  : si   (primaria: nodo1)
+[20:46:14] ===== switchover (primaria = nodo1, réplica = nodo2)
+Current cluster topology
++ Cluster: clickclak (7681934967782821926) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | pg-nodo1 | Leader       | running   |  7 |           |
+| nodo2  | pg-nodo2 | Sync Standby | streaming |  7 |         0 |
++--------+----------+--------------+-----------+----+-----------+
+2026-11-30 01:46:26.78468 Successfully switched over to "nodo2"
++ Cluster: clickclak (7681934967782821926) --+-----------+
+| Member | Host     | Role    | State   | TL | Lag in MB |
++--------+----------+---------+---------+----+-----------+
+| nodo1  | pg-nodo1 | Replica | stopped |    |   unknown |
+| nodo2  | pg-nodo2 | Leader  | running |  7 |           |
++--------+----------+---------+---------+----+-----------+
+[20:47:27] durante el fallo: nodo1=t nodo2=f (f = primaria, t = réplica)
+  mayor_corte_de_escritura_s : 1.8
+  confirmadas / presentes    : 278 / 278
+  muestras_con_dos_primarias : 0
+  cluster_sano_al_restaurar  : si   (primaria: nodo2)
+[20:47:38] Escenarios a revisar: 0

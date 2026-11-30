@@ -1,0 +1,8 @@
+muestras: 252 de 23:24:41 a 23:28:46; correctas: 240; fallidas: 12
+  sin respuesta correcta 23:25:11 - 23:25:13: hueco 3.8 s (1 muestras)
+  sin respuesta correcta 23:25:20 - 23:25:57: hueco 37.6 s (10 muestras)
+  sin respuesta correcta 23:25:58 - 23:26:02: hueco 4.5 s (1 muestras)
+  mayor hueco: 37.6 s
+  antes: 200 nodo1 x21, 200 nodo2 x8
+  nodo1 apagado: 200 nodo2 x69
+  tras volver: 200 nodo1 x23, 200 nodo2 x20

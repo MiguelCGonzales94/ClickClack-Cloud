@@ -1,0 +1,15 @@
+== detener el PostgreSQL anterior (Sun Nov 29 23:10:08 HPS 2026)
+PostgreSQL de clickclak-nodo2 aislado: contenedor exited, reinicio automático desactivado.
+clickclak-nodo1: postgres exited, restart=no
+clickclak_postgres_data
+clickclak-nodo2: postgres exited, restart=no
+clickclak_postgres_data
+== instantáneas (Sun Nov 29 23:10:11 HPS 2026)
+snap-nodo1-antes-ha-20261129	Succeeded	64
+snap-nodo2-antes-ha-20261129	Succeeded	64
+Nombre                        Estado     Sku
+----------------------------  ---------  ------------
+snap-nodo1-antes-ha-20261129  Succeeded  Standard_LRS
+snap-nodo2-antes-ha-20261129  Succeeded  Standard_LRS
+snap-vm-clickclak-20261122    Succeeded  Standard_LRS
+Sun Nov 29 23:10:48 HPS 2026

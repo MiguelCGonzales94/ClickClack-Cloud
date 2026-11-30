@@ -1,0 +1,24 @@
+== cambio de hostname (Sun Nov 29 22:54:42 HPS 2026)
+vm-clickclak -> clickclak-nodo1 (persistente: clickclak-nodo1)
+vm-clickclak-2 -> clickclak-nodo2 (persistente: clickclak-nodo2)
+vm-clickclak-3 -> clickclak-testigo (persistente: clickclak-testigo)
+== verificacion
+OK     miembros de etcd sanos                           3
+salud local: 200
+salud nodo1: 200
+postgres nodo1: exited
+backend nodo1 1
+backend nodo2 1
+contenedores nodo1 1
+contenedores nodo2 1
+nodos nodo1 1
+nodos nodo2 1
+nodos testigo 1
+postgres nodo1 1
+postgres nodo2 1
+prometheus - 1
+sonda-nodos nodo1 1
+sonda-nodos nodo2 1
+sonda-publica - 1
+salud publica: 200
+Sun Nov 29 22:54:49 HPS 2026

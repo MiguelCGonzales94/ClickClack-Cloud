@@ -1,0 +1,14 @@
+== 3.7 etcd en testigo y nodo 2 (Sun Nov 29 22:35:31 HPS 2026)
+ Container clickclak-etcd-etcd-1  Starting
+ Container clickclak-etcd-etcd-1  Started
+Miembro testigo arrancado. Con los tres en marcha: sh scripts/verificar-ha.sh etcd
+ Container clickclak-etcd-etcd-1  Starting
+ Container clickclak-etcd-etcd-1  Started
+Miembro nodo2 arrancado. Con los tres en marcha: sh scripts/verificar-ha.sh etcd
+https://10.0.0.5:2379 is healthy: successfully committed proposal: took = 9.68546ms
+https://10.0.0.6:2379 is healthy: successfully committed proposal: took = 11.788751ms
+e32943effad97755, started, nodo2, https://10.0.0.5:2380, https://10.0.0.5:2379, false
+eb271fdb3d9bcefd, started, testigo, https://10.0.0.6:2380, https://10.0.0.6:2379, false
+f94752df241edd1e, started, nodo1, https://10.0.0.4:2380, , false
+sin certificado:
+Error: unhealthy cluster

@@ -1,0 +1,131 @@
+# Laboratorio local del failover automático, con TLS. Cada "servidor" son sus contenedores:
+#   nodo 1  = etcd1 + pg-nodo1      nodo 2 = etcd2 + pg-nodo2      testigo = etcd3
+# Proyecto y volúmenes propios (clickclak-pg37): no toca otros contenedores de este equipo.
+# Antes, una vez:  bash generar-certificados.sh
+#   docker compose -f docker-compose.lab.yml --env-file .env.example up -d --build
+name: clickclak-pg37
+
+x-etcd: &etcd
+  image: quay.io/coreos/etcd:v3.5.21
+  restart: unless-stopped
+
+x-etcd-cluster: &cluster
+  ETCD_INITIAL_CLUSTER: etcd1=https://etcd1:2380,etcd2=https://etcd2:2380,etcd3=https://etcd3:2380
+  ETCD_INITIAL_CLUSTER_STATE: new
+  ETCD_INITIAL_CLUSTER_TOKEN: clickclak-lab
+  ETCD_LISTEN_CLIENT_URLS: https://0.0.0.0:2379
+  ETCD_LISTEN_PEER_URLS: https://0.0.0.0:2380
+  ETCD_DATA_DIR: /etcd-data
+  # TLS mutuo con clientes y entre miembros.
+  ETCD_CERT_FILE: /tls/node.crt
+  ETCD_KEY_FILE: /tls/node.key
+  ETCD_TRUSTED_CA_FILE: /tls/ca.crt
+  ETCD_CLIENT_CERT_AUTH: "true"
+  ETCD_PEER_CERT_FILE: /tls/node.crt
+  ETCD_PEER_KEY_FILE: /tls/node.key
+  ETCD_PEER_TRUSTED_CA_FILE: /tls/ca.crt
+  ETCD_PEER_CLIENT_CERT_AUTH: "true"
+
+x-pg: &pg
+  build: .
+  image: clickclak-patroni:lab-trixie
+  restart: unless-stopped
+  depends_on: [etcd1, etcd2, etcd3]
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1"]
+    interval: 5s
+    timeout: 5s
+    retries: 20
+
+x-pg-env: &pgenv
+  PATRONI_SUPERUSER_USERNAME: clickclak
+  PATRONI_SUPERUSER_PASSWORD: ${LAB_SUPER_CLAVE:?Falta --env-file .env.example}
+  PATRONI_REPLICATION_USERNAME: replicador
+  PATRONI_REPLICATION_PASSWORD: ${LAB_REPLICA_CLAVE:?}
+  PATRONI_REWIND_USERNAME: rebobinador
+  PATRONI_REWIND_PASSWORD: ${LAB_REWIND_CLAVE:?}
+  PATRONI_RESTAPI_USERNAME: patroni
+  PATRONI_RESTAPI_PASSWORD: ${LAB_API_CLAVE:?}
+
+services:
+  etcd1:
+    <<: *etcd
+    environment:
+      <<: *cluster
+      ETCD_NAME: etcd1
+      ETCD_ADVERTISE_CLIENT_URLS: https://etcd1:2379
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: https://etcd1:2380
+    volumes:
+      - etcd1_datos:/etcd-data
+      - ./certs/ca.crt:/tls/ca.crt:ro
+      - ./certs/etcd1.crt:/tls/node.crt:ro
+      - ./certs/etcd1.key:/tls/node.key:ro
+  etcd2:
+    <<: *etcd
+    environment:
+      <<: *cluster
+      ETCD_NAME: etcd2
+      ETCD_ADVERTISE_CLIENT_URLS: https://etcd2:2379
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: https://etcd2:2380
+    volumes:
+      - etcd2_datos:/etcd-data
+      - ./certs/ca.crt:/tls/ca.crt:ro
+      - ./certs/etcd2.crt:/tls/node.crt:ro
+      - ./certs/etcd2.key:/tls/node.key:ro
+  etcd3:
+    <<: *etcd
+    environment:
+      <<: *cluster
+      ETCD_NAME: etcd3
+      ETCD_ADVERTISE_CLIENT_URLS: https://etcd3:2379
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: https://etcd3:2380
+    volumes:
+      - etcd3_datos:/etcd-data
+      - ./certs/ca.crt:/tls/ca.crt:ro
+      - ./certs/etcd3.crt:/tls/node.crt:ro
+      - ./certs/etcd3.key:/tls/node.key:ro
+
+  pg-nodo1:
+    <<: *pg
+    hostname: pg-nodo1
+    environment:
+      <<: *pgenv
+      PATRONI_NAME: nodo1
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg-nodo1:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg-nodo1:5432
+    volumes:
+      - nodo1_datos:/var/lib/postgresql/data
+      - ./certs/ca.crt:/tls-origen/ca.crt:ro
+      - ./certs/pg-nodo1.crt:/tls-origen/node.crt:ro
+      - ./certs/pg-nodo1.key:/tls-origen/node.key:ro
+  pg-nodo2:
+    <<: *pg
+    hostname: pg-nodo2
+    environment:
+      <<: *pgenv
+      PATRONI_NAME: nodo2
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg-nodo2:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg-nodo2:5432
+    volumes:
+      - nodo2_datos:/var/lib/postgresql/data
+      - ./certs/ca.crt:/tls-origen/ca.crt:ro
+      - ./certs/pg-nodo2.crt:/tls-origen/node.crt:ro
+      - ./certs/pg-nodo2.key:/tls-origen/node.key:ro
+
+  # Hace de "aplicación": se conecta con los dos hosts y sigue a la primaria, como el JDBC.
+  cliente:
+    image: postgis/postgis:16-3.7
+    entrypoint: ["sleep", "infinity"]
+    environment:
+      PGPASSWORD: ${LAB_SUPER_CLAVE:?}
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /tls/ca.crt
+    volumes:
+      - ./certs/ca.crt:/tls/ca.crt:ro
+
+volumes:
+  etcd1_datos:
+  etcd2_datos:
+  etcd3_datos:
+  nodo1_datos:
+  nodo2_datos:

@@ -1,0 +1,52 @@
+== PRUEBA P7: congelar Patroni en la primaria (Sun Nov 29 23:40:06 HPS 2026)
+OK     miembros de etcd sanos                           3
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Leader       | running   |  5 |           |
+| nodo2  | 10.0.0.5 | Sync Standby | streaming |  5 |         0 |
++--------+----------+--------------+-----------+----+-----------+
+OK     líderes en marcha                               1
+OK     réplica síncrona en streaming                  1
+OK     líneas de tiempo distintas                      1
+OK     parámetros pendientes de reinicio               0
+OK     TLS en PostgreSQL                                on
+OK     replicación cifrada                             t
+OK     permisos de pg_rewind en la base postgres        t
+active
+515342e3-272c-40c0-bd47-24deae8840ce
+10354 /opt/patroni/bin/python3 /opt/patroni/bin/patroni /etc/patroni/patroni.yml
+10443 /opt/patroni/bin/python3 /opt/patroni/bin/patroni /etc/patroni/patroni.yml
+16174 bash -c cat /sys/class/watchdog/watchdog0/state; cat /proc/sys/kernel/random/boot_id
+escrituras de base: 60
+== congelar Patroni; red de seguridad: si la VM sigue viva a los 27 s, se descongela (Sun Nov 29 23:40:26 HPS 2026)
+nodo2 primaria a los 31 s
++ Cluster: clickclak (7713812210557620257) -+-----------+
+| Member | Host     | Role   | State   | TL | Lag in MB |
++--------+----------+--------+---------+----+-----------+
+| nodo2  | 10.0.0.5 | Leader | running |  6 |           |
++--------+----------+--------+---------+----+-----------+
+== regreso del nodo 1
+nodo1 réplica síncrona a los 65 s
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Sync Standby | streaming |  6 |         0 |
+| nodo2  | 10.0.0.5 | Leader       | running   |  6 |           |
++--------+----------+--------------+-----------+----+-----------+
+boot_antes=515342e3-272c-40c0-bd47-24deae8840ce
+boot_ahora=138fef50-104f-41f4-8c1e-77e7949860f0
+up 0 minutes
+Nov 30 04:27:18 clickclak-nodo1 kernel: NMI watchdog: Perf NMI watchdog permanently disabled
+Nov 30 04:31:02 clickclak-nodo1 kernel: softdog: initialized. soft_noboot=0 soft_margin=60 sec soft_panic=0 (nowayout=0)
+Nov 30 04:31:02 clickclak-nodo1 kernel: softdog:              soft_reboot_cmd=<not set> soft_active_on_boot=0
+-- reincorporación
+2026-11-30 04:41:06,241 INFO: doing crash recovery in a single user mode
+2026-11-30 04:41:07,142 INFO: running pg_rewind from nodo2
+2026-11-30 04:41:07,193 INFO: running pg_rewind from dbname=postgres user=rebobinador host=10.0.0.5 port=5432 sslmode=verify-full sslrootcert=/etc/patroni/tls/ca.crt target_session_attrs=read-write
+2026-11-30 04:41:10,453 INFO: pg_rewind exit code=0
+2026-11-30 04:41:10,453 INFO:  stderr=pg_rewind: servers diverged at WAL location 0/47B1150 on timeline 5
+pg_rewind: rewinding from last common checkpoint at 0/4783830 on timeline 5
+pg_rewind: Done!
+watchdog=inactive
+Sun Nov 29 23:41:33 HPS 2026

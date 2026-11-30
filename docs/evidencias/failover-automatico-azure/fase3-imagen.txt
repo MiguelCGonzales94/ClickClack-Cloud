@@ -1,0 +1,5 @@
+== 3.6 imagen en el nodo 2 (Sun Nov 29 22:34:30 HPS 2026)
+build exit=0
+Successfully built 2d19567ba2b4
+Successfully tagged clickclak-patroni:16-3.7
+patroni 4.0.4

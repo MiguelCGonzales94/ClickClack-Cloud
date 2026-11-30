@@ -1,0 +1,58 @@
+[20:01:02] == 1. Copiando infra_postgres_data (solo lectura) a clickclak-ha-mig_nodo1_datos
+[20:01:07] == 2. Preparando la copia: usuarios de Patroni, sin ranuras ni conexión de réplica manual
+[20:01:09] == 3. etcd y Patroni sobre la copia (nodo 1)
+[20:01:19] == 4. Nodo 2 copia al líder
+[20:01:43] == 5. Verificación
+filas por tabla (antes de Patroni):
+  asignacion=1
+  bitacora_auditoria=30
+  desafio_webauthn=0
+  dispositivo=2
+  flyway_schema_history=6
+  horario=1
+  incidencia=8
+  incidencia_adjunto=0
+  incidencia_historial=19
+  intento_fallido=1
+  marcacion=6
+  proyecto=2
+  rol=3
+  spatial_ref_sys=8500
+  token_recuperacion=0
+  token_revocado=1
+  ubicacion=1
+  usuario=7
+líder   : igual que antes
+réplica : igual que antes
++ Cluster: clickclak (7681934967782821926) ----+----+-----------+-----------------+--------------------------+
+| Member | Host     | Role         | State     | TL | Lag in MB | Pending restart | Pending restart reason   |
++--------+----------+--------------+-----------+----+-----------+-----------------+--------------------------+
+| nodo1  | pg-nodo1 | Leader       | running   |  2 |           | *               | max_connections: 100->50 |
+|        |          |              |           |    |           |                 | max_wal_senders: 10->5   |
++--------+----------+--------------+-----------+----+-----------+-----------------+--------------------------+
+| nodo2  | pg-nodo2 | Sync Standby | streaming |  2 |         0 | *               | max_connections: 100->50 |
+|        |          |              |           |    |           |                 | max_wal_senders: 10->5   |
++--------+----------+--------------+-----------+----+-----------+-----------------+--------------------------+
+failsafe_mode: false
+loop_wait: 10
+maximum_lag_on_failover: 1048576
+postgresql:
+  parameters:
+    effective_cache_size: 512MB
+    hot_standby: 'on'
+    max_connections: 50
+    max_replication_slots: 5
+    max_slot_wal_keep_size: 2GB
+    max_wal_senders: 5
+    shared_buffers: 128MB
+    wal_level: replica
+    wal_log_hints: 'on'
+    work_mem: 4MB
+  use_pg_rewind: true
+  use_slots: true
+primary_start_timeout: 30
+retry_timeout: 10
+synchronous_mode: true
+ttl: 30
+
+[20:01:48] MIGRACIÓN APROBADA

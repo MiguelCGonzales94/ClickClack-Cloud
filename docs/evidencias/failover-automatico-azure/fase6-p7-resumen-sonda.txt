@@ -1,0 +1,4 @@
+muestras 143 (23:40:06-23:42:14), fallidas 3
+  sin respuesta correcta desde 23:40:46: hueco 8.2 s
+  sin respuesta correcta desde 23:40:55: hueco 5.1 s
+  mayor hueco: 8.2 s

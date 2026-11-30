@@ -1,0 +1,10 @@
+== permitir la consulta local de replicación y recargar sin reiniciar (Sun Nov 29 23:33:19 HPS 2026)
+1
+1
+(el nodo 2 aún tiene el certificado anterior)
+nodo1, últimos 40 s: no se puede leer la línea de tiempo=1
+origen de "recovery is in progress":
+monitoreo||172.19.0.1|SELECT * FROM pg_stat_database_conflicts;
+| nodo1  | 10.0.0.4 | Sync Standby | streaming |  4 |         0 |
+| nodo2  | 10.0.0.5 | Leader       | running   |  4 |           |
+Sun Nov 29 23:34:10 HPS 2026

@@ -1,0 +1,5 @@
+# Se añade a docker-compose.ha.yml cuando el nodo tiene el watchdog activo (ha/prod/watchdog.sh).
+services:
+  postgres:
+    devices:
+      - /dev/watchdog:/dev/watchdog

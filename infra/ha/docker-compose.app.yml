@@ -1,0 +1,41 @@
+# Dos backends reales contra el clúster del laboratorio (app1 = nodo 1, app2 = nodo 2).
+# Se usa JUNTO con docker-compose.lab.yml. Antes:  docker build -t clickclak-backend:ha backend
+x-app: &app
+  image: clickclak-backend:ha
+  restart: unless-stopped
+  mem_limit: 900m
+  # CA para verificar el certificado de PostgreSQL (sslmode=verify-full), como en Azure.
+  volumes:
+    - ./certs/ca.crt:/certs/ca.crt:ro
+
+x-app-env: &appenv
+  SPRING_PROFILES_ACTIVE: prod
+  # La misma forma que en Azure (dos hosts, sigue a la primaria). Con TLS verificado.
+  # JDBC_EXTRA vacío permite comparar sin socketTimeout ni tcpKeepAlive.
+  DB_URL: jdbc:postgresql://pg-nodo1:5432,pg-nodo2:5432/clickclak?targetServerType=primary&connectTimeout=3&sslmode=verify-full&sslrootcert=/certs/ca.crt${JDBC_EXTRA-&socketTimeout=30&tcpKeepAlive=true}
+  DB_USER: clickclak
+  DB_PASSWORD: ${LAB_SUPER_CLAVE:?}
+  JWT_SECRET: ${LAB_JWT_SECRETO:?}
+  # La base copiada es la de DESARROLLO e incluye la semilla: sin esta ubicación Flyway no valida.
+  # En producción no se define.
+  # Con un volcado de producción: LAB_FLYWAY=classpath:db/migration (sin la semilla).
+  SPRING_FLYWAY_LOCATIONS: ${LAB_FLYWAY:-classpath:db/migration,classpath:db/dev}
+  WEBAUTHN_RP_ID: localhost
+  WEBAUTHN_ORIGENES: https://localhost:18443,https://localhost:28443
+  METRICAS_CLAVE: ${LAB_METRICAS_CLAVE:?}
+  JAVA_TOOL_OPTIONS: -Xms128m -Xmx512m -XX:+UseSerialGC
+
+services:
+  app1:
+    <<: *app
+    environment: *appenv
+  app2:
+    <<: *app
+    environment: *appenv
+
+  # Hace de balanceador y usuario: sondea /actuator/health y envía peticiones al backend sano.
+  sonda:
+    image: clickclak-backend:ha
+    entrypoint: ["sleep", "infinity"]
+    healthcheck:
+      disable: true

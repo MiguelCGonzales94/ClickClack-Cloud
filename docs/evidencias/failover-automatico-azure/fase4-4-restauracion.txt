@@ -1,0 +1,17 @@
+== restauración en el líder (Sun Nov 29 23:13:11 HPS 2026)
+RESTAURACIÓN APROBADA: contenido, índices, restricciones y roles idénticos.
+OK     miembros de etcd sanos                           3
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Leader       | running   |  1 |           |
+| nodo2  | 10.0.0.5 | Sync Standby | streaming |  1 |         0 |
++--------+----------+--------------+-----------+----+-----------+
+OK     líderes en marcha                               1
+OK     réplica síncrona en streaming                  1
+OK     líneas de tiempo distintas                      1
+OK     parámetros pendientes de reinicio               0
+OK     TLS en PostgreSQL                                on
+OK     replicación cifrada                             t
+OK     permisos de pg_rewind en la base postgres        t
+Sun Nov 29 23:13:25 HPS 2026

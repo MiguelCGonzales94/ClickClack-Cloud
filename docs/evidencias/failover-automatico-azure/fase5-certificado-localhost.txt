@@ -1,0 +1,23 @@
+== reemitir certificados de los nodos con DNS:localhost (Sun Nov 29 23:31:54 HPS 2026)
+nodo1 (10.0.0.4): certificado emitido
+nodo2 (10.0.0.5): certificado emitido
+/home/azureuser/pki/ha/nodo1/node.crt: OK
+/home/azureuser/pki/ha/nodo2/node.crt: OK
+    IP Address:10.0.0.4, IP Address:127.0.0.1, DNS:localhost, DNS:postgres
+    IP Address:10.0.0.5, IP Address:127.0.0.1, DNS:localhost, DNS:postgres
+== nodo 1 (réplica): instalar y reiniciar PostgreSQL
+misma CA
+/etc/clickclak/tls-ha/node.crt: OK
+reiniciado
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Sync Standby | streaming |  4 |         0 |
+| nodo2  | 10.0.0.5 | Leader       | running   |  4 |           |
++--------+----------+--------------+-----------+----+-----------+
+errores de nombre desde el reinicio: 2
+2026-11-30 04:32:29.459 UTC [84] ERROR:  recovery is in progress
+2026-11-30 04:32:38,198 ERROR: Can not fetch local timeline and lsn from replication connection
+2026-11-30 04:32:39.463 UTC [84] ERROR:  recovery is in progress
+OK     miembros de etcd sanos                           3
+Sun Nov 29 23:32:42 HPS 2026

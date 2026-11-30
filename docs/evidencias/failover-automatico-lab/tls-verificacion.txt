@@ -1,0 +1,18 @@
+PostgreSQL (primaria nodo1)
+  [OK] conexión con TLS verificado (verify-full) (aceptado)
+  [OK] conexión sin cifrar (rechazado)
+  [OK] conexión verificando con otra CA (rechazado)
+      protocolo negociado: TLSv1.3
+  [OK] replicación cifrada: 1 de 1 (aceptado)
+etcd
+  [OK] con certificado de cliente (aceptado)
+  [OK] sin certificado de cliente (rechazado)
+  [OK] por http sin cifrar (rechazado)
+API de Patroni
+  [OK] consulta de estado por HTTPS (aceptado)
+  [OK] por http sin cifrar (rechazado)
+  [OK] orden de recarga sin credenciales (rechazado)
+  [OK] orden de recarga solo con certificado (rechazado)
+  [OK] orden de recarga solo con usuario y clave (rechazado)
+  [OK] orden de recarga con certificado y clave (aceptado)
+Comprobaciones fallidas: 0

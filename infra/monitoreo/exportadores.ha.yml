@@ -1,0 +1,8 @@
+# Se añade a exportadores.yml en los nodos con Patroni: por red solo se admite TLS verificado.
+#   IP_NODO=10.0.0.4 sudo -E docker compose -f monitoreo/exportadores.yml -f monitoreo/exportadores.ha.yml --env-file .env up -d
+services:
+  postgres-exporter:
+    environment:
+      DATA_SOURCE_NAME: postgresql://monitoreo:${METRICAS_CLAVE:?Falta METRICAS_CLAVE en infra/.env}@${IP_NODO:?Falta IP_NODO}:5432/clickclak?sslmode=verify-full&sslrootcert=/certs/ca.crt
+    volumes:
+      - /etc/clickclak/tls-ha/ca.crt:/certs/ca.crt:ro

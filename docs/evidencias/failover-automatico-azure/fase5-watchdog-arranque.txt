@@ -1,0 +1,16 @@
+== clickclak-nodo1
+/lib/modprobe.d/blacklist_linux-azure-7.0_7.0.0-1017-azure.conf:64:blacklist softdog
+/lib/modprobe.d/blacklist_linux-azure-7.0_7.0.0-1020-azure.conf:64:blacklist softdog
+/usr/lib/modprobe.d/blacklist_linux-azure-7.0_7.0.0-1017-azure.conf:64:blacklist softdog
+/usr/lib/modprobe.d/blacklist_linux-azure-7.0_7.0.0-1020-azure.conf:64:blacklist softdog
+softdog
+unidades:
+After=sysinit.target
+== clickclak-nodo2
+/lib/modprobe.d/blacklist_linux-azure-7.0_7.0.0-1017-azure.conf:64:blacklist softdog
+/lib/modprobe.d/blacklist_linux-azure-7.0_7.0.0-1020-azure.conf:64:blacklist softdog
+/usr/lib/modprobe.d/blacklist_linux-azure-7.0_7.0.0-1017-azure.conf:64:blacklist softdog
+/usr/lib/modprobe.d/blacklist_linux-azure-7.0_7.0.0-1020-azure.conf:64:blacklist softdog
+softdog
+unidades:
+sysinit.target

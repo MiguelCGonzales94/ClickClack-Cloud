@@ -1,0 +1,21 @@
+== nodo 1: comprobación de salud sin ruido (Sun Nov 29 23:34:54 HPS 2026)
+ Container clickclak-postgres-1  Healthy
+PostgreSQL gestionado por Patroni en marcha.
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Sync Standby | streaming |  4 |         0 |
+| nodo2  | 10.0.0.5 | Leader       | running   |  4 |           |
++--------+----------+--------------+-----------+----+-----------+
+nodo1 en 25 s: errores línea de tiempo=0 rechazos root=0 salud=healthy
+== cambio de primaria al nodo 1 para activar su watchdog (Sun Nov 29 23:35:46 HPS 2026)
+2026-11-30 04:35:49.94588 Successfully switched over to "nodo1"
++ Cluster: clickclak (7713812210557620257) --+-----------+
+| Member | Host     | Role    | State   | TL | Lag in MB |
++--------+----------+---------+---------+----+-----------+
+| nodo1  | 10.0.0.4 | Leader  | running |  5 |           |
+| nodo2  | 10.0.0.5 | Replica | stopped |    |   unknown |
++--------+----------+---------+---------+----+-----------+
+2026-11-30 04:35:49,236 INFO: Software Watchdog activated with 25 second timeout, timing slack 15 seconds
+estado=active plazo=25 s
+Sun Nov 29 23:36:12 HPS 2026

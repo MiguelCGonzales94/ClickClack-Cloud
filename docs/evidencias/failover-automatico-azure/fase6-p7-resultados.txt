@@ -1,0 +1,40 @@
+== momento del reinicio (UTC)
+fin del arranque anterior:
+Nov 30 04:40:27.784324 clickclak-nodo1 sudo[16509]: pam_unix(sudo:session): session closed for user root
+Nov 30 04:40:27.789982 clickclak-nodo1 sudo[16512]: azureuser : PWD=/home/azureuser ; USER=root ; COMMAND=/usr/bin/pkill -STOP -f 'bin/patroni /etc'
+Nov 30 04:40:27.790869 clickclak-nodo1 sudo[16512]: pam_unix(sudo:session): session opened for user root(uid=0) by azureuser(uid=1000)
+inicio del arranque actual:
+Nov 30 04:40:50.539543 clickclak-nodo1 kernel: Linux version 7.0.0-1020-azure (buildd@lcy02-amd64-058) (x86_64-linux-gnu
+sudo con la congelación:
+Nov 30 04:40:27.773270 clickclak-nodo1 sudo[16509]: azureuser : PWD=/home/azureuser ; USER=root ; COMMAND=/usr/bin/systemd-run --quiet --on-active=27 --timer-property=Acc
+Nov 30 04:40:27.782856 clickclak-nodo1 systemd[1]: Started run-rf0a3192e7992467fa54693212cb8878b.timer - /usr/bin/pkill -CONT -f "bin/patroni /etc".
+Nov 30 04:40:27.789982 clickclak-nodo1 sudo[16512]: azureuser : PWD=/home/azureuser ; USER=root ; COMMAND=/usr/bin/pkill -STOP -f 'bin/patroni /etc'
+== resultados
+  mayor corte de escritura : 8.8 s
+  confirmadas / presentes  : 359 / 359   (con error: 2)
+  tablas de prueba restantes: 0
+OK     miembros de etcd sanos                           3
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Sync Standby | streaming |  6 |         0 |
+| nodo2  | 10.0.0.5 | Leader       | running   |  6 |           |
++--------+----------+--------------+-----------+----+-----------+
+OK     líderes en marcha                               1
+OK     réplica síncrona en streaming                  1
+OK     líneas de tiempo distintas                      1
+OK     parámetros pendientes de reinicio               0
+OK     TLS en PostgreSQL                                on
+OK     replicación cifrada                             t
+OK     permisos de pg_rewind en la base postgres        t
+watchdog del líder: active
+clickclak-postgres-1 | Up About a minute (healthy)
+clickclak-exportadores-postgres-exporter-1 | Up About a minute
+clickclak-proxy-1 | Up About a minute
+clickclak-backend-1 | Up About a minute (healthy)
+clickclak-etcd-etcd-1 | Up About a minute
+salud nodo1: 200
+== alertas
+CambioDeLider firing nodo2
+(fin)
+Sun Nov 29 23:42:15 HPS 2026

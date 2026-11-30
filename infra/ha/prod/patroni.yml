@@ -1,0 +1,87 @@
+# Patroni de PRODUCCIÓN (se monta sobre la configuración del laboratorio). Lo propio de cada nodo llega
+# por variables de entorno desde docker-compose.ha.yml.
+# Watchdog: no se declara; el modo por defecto de Patroni lo usa si /dev/watchdog está disponible
+# (ver watchdog.sh) y, si no, sigue sin él.
+scope: clickclak
+namespace: /service/
+
+restapi:
+  listen: 0.0.0.0:8008
+  certfile: /etc/patroni/tls/node.crt
+  keyfile: /etc/patroni/tls/node.key
+  cafile: /etc/patroni/tls/ca.crt
+  verify_client: optional
+
+ctl:
+  cacert: /etc/patroni/tls/ca.crt
+  certfile: /etc/patroni/tls/node.crt
+  keyfile: /etc/patroni/tls/node.key
+
+etcd3:
+  hosts: 10.0.0.4:2379,10.0.0.5:2379,10.0.0.6:2379
+  protocol: https
+  cacert: /etc/patroni/tls/ca.crt
+  cert: /etc/patroni/tls/node.crt
+  key: /etc/patroni/tls/node.key
+
+bootstrap:
+  dcs:
+    ttl: 30
+    loop_wait: 10
+    retry_timeout: 10
+    primary_start_timeout: 30
+    maximum_lag_on_failover: 1048576
+    synchronous_mode: true
+    failsafe_mode: false
+    postgresql:
+      use_pg_rewind: true
+      use_slots: true
+      parameters:
+        wal_level: replica
+        hot_standby: "on"
+        wal_log_hints: "on"
+        max_connections: 50
+        max_wal_senders: 5
+        max_replication_slots: 5
+        max_slot_wal_keep_size: 2GB
+        shared_buffers: 128MB
+        effective_cache_size: 512MB
+        work_mem: 4MB
+  initdb:
+    - encoding: UTF8
+    - data-checksums
+  post_bootstrap: /usr/local/bin/post-bootstrap.sh
+
+postgresql:
+  listen: 0.0.0.0:5432
+  data_dir: /var/lib/postgresql/data
+  bin_dir: /usr/lib/postgresql/16/bin
+  pgpass: /tmp/pgpass
+  use_unix_socket: true
+  parameters:
+    unix_socket_directories: /var/run/postgresql
+    ssl: "on"
+    ssl_cert_file: /etc/patroni/tls/node.crt
+    ssl_key_file: /etc/patroni/tls/node.key
+    ssl_min_protocol_version: TLSv1.2
+  authentication:
+    superuser:
+      sslmode: verify-full
+      sslrootcert: /etc/patroni/tls/ca.crt
+    replication:
+      sslmode: verify-full
+      sslrootcert: /etc/patroni/tls/ca.crt
+    rewind:
+      sslmode: verify-full
+      sslrootcert: /etc/patroni/tls/ca.crt
+  # Solo cifrado y solo desde la subred de las VM (10.0.0.0/24) o las redes de Docker del propio nodo
+  # (172.16.0.0/12: el backend y el exportador). Replicar solo se permite desde la subred.
+  pg_hba:
+    - local all all trust
+    - hostnossl all all all reject
+    - hostnossl replication all all reject
+    # Patroni consulta su propia línea de tiempo con una conexión de replicación a 127.0.0.1.
+    - hostssl replication replicador 127.0.0.1/32 scram-sha-256
+    - hostssl replication replicador 10.0.0.0/24 scram-sha-256
+    - hostssl all all 10.0.0.0/24 scram-sha-256
+    - hostssl all all 172.16.0.0/12 scram-sha-256

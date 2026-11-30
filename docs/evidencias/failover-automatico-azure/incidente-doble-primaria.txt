@@ -1,0 +1,28 @@
+== huella de ambos antes de aislar (Sun Nov 29 22:50:36 HPS 2026)
+puerto 2201: 18 tablas
+puerto 2202: 18 tablas
+20,21c20,21
+< secuencia bitacora_auditoria_id_seq 83
+< secuencia dispositivo_id_seq 34
+---
+> secuencia bitacora_auditoria_id_seq 108
+> secuencia dispositivo_id_seq 2
+26c26
+< secuencia marcacion_id_seq 58965
+---
+> secuencia marcacion_id_seq 58956
+30c30
+< secuencia usuario_id_seq 51
+---
+> secuencia usuario_id_seq 82
+nodo 1 y nodo 2: HAY DIFERENCIAS (arriba: < nodo1, > nodo2)
+== aislar el nodo 1 (Sun Nov 29 22:50:40 HPS 2026)
+PostgreSQL de vm-clickclak aislado: contenedor exited, reinicio automático desactivado.
+estado=exited reinicio=no
+== comprobacion
+salud nodo1=200
+salud nodo2=200
+10.0.0.4|10
+172.19.0.1|10
+publico 200 nodo1 | publico 200 nodo2 | publico 200 nodo2 | publico 200 nodo1 | publico 200 nodo1 | publico 200 nodo1 | 
+Sun Nov 29 22:50:45 HPS 2026

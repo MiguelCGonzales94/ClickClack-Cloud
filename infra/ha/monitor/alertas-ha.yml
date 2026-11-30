@@ -1,0 +1,81 @@
+# Alertas del failover automático. Se suman a monitoreo/prometheus/alertas.yml.
+# Las que SUMAN roles solo cuentan nodos que responden (`up == 1`): Prometheus puede seguir devolviendo el
+# último valor de un nodo apagado y se vio una falsa alarma de dos primarias.
+groups:
+  - name: patroni
+    rules:
+      - alert: PatroniSinLider
+        expr: (sum(patroni_primary and on(instance) (up{job="patroni"} == 1)) or vector(0)) < 1
+        for: 20s
+        labels: { severidad: critica }
+        annotations:
+          resumen: "Patroni no tiene líder: la base no acepta escrituras"
+
+      - alert: PatroniDosLideres
+        expr: sum(patroni_primary and on(instance) (up{job="patroni"} == 1)) > 1
+        for: 10s
+        labels: { severidad: critica }
+        annotations:
+          resumen: "Dos líderes en Patroni (split-brain)"
+
+      - alert: PatroniMiembroCaido
+        expr: up{job="patroni"} == 0
+        for: 15s
+        labels: { severidad: alta }
+        annotations:
+          resumen: "Patroni de {{ $labels.nodo }} no responde"
+
+      - alert: SinReplicaSincrona
+        expr: (sum(patroni_sync_standby and on(instance) (up{job="patroni"} == 1)) or vector(0)) < 1
+        for: 20s
+        labels: { severidad: alta }
+        annotations:
+          resumen: "No hay réplica síncrona: un fallo ahora no tendría relevo seguro"
+
+      # El fallo visto en el laboratorio: la réplica figuraba en marcha pero no copiaba.
+      - alert: ReplicaSinStreaming
+        expr: (patroni_replica == 1 and patroni_postgres_streaming == 0) and on(instance) (up{job="patroni"} == 1)
+        for: 45s
+        labels: { severidad: alta }
+        annotations:
+          resumen: "La réplica de {{ $labels.nodo }} está en marcha pero no recibe cambios"
+
+      - alert: CambioDeLider
+        expr: (patroni_primary == 1 and changes(patroni_primary[2m]) > 0) and on(instance) (up{job="patroni"} == 1)
+        labels: { severidad: informativa }
+        annotations:
+          resumen: "{{ $labels.nodo }} acaba de asumir como primaria"
+
+      - alert: ReinicioPendiente
+        expr: patroni_pending_restart == 1
+        for: 5m
+        labels: { severidad: media }
+        annotations:
+          resumen: "PostgreSQL de {{ $labels.nodo }} tiene parámetros pendientes de reinicio"
+
+  # Al apagar un nodo entero, su exportador desaparece y `pg_up` deja de existir: PostgresCaido
+  # (producción) no dispara. Esta alerta cubre ese hueco.
+  - name: exportador-postgres
+    rules:
+      - alert: PostgresSinMetricas
+        expr: up{job="postgres"} == 0
+        for: 20s
+        labels: { severidad: critica }
+        annotations:
+          resumen: "No llegan métricas de PostgreSQL de {{ $labels.nodo }} (nodo o exportador caído)"
+
+  - name: etcd
+    rules:
+      - alert: EtcdMiembroCaido
+        expr: up{job="etcd"} == 0
+        for: 15s
+        labels: { severidad: alta }
+        annotations:
+          resumen: "etcd de {{ $labels.nodo }} no responde (con otro caído se pierde el quórum)"
+
+      - alert: EtcdSinQuorum
+        expr: sum(up{job="etcd"}) < 2 or min(etcd_server_has_leader) == 0
+        for: 15s
+        labels: { severidad: critica }
+        annotations:
+          resumen: "etcd sin quórum: Patroni no puede decidir quién es primaria"

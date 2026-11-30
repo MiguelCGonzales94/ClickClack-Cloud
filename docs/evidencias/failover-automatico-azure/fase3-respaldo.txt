@@ -1,0 +1,8 @@
+== 3.2 respaldo y restauración de prueba (Sun Nov 29 22:33:48 HPS 2026)
+2026-11-30T03:33:49Z respaldando (preferencia: standby)...
+{"blob":"respaldos/2026/11/30/clickclak-20261130T033349Z.dump","bytes":67570,"dump_s":4.344514264,"subida_s":0.108889235,"total_s":4.453403499,"fecha":"20261130T033349Z"}
+Respaldo: 2026/11/30/clickclak-20261130T033349Z.dump
+Integridad verificada (SHA-256 coincide). Descarga: .091362379 s, 67570 bytes.
+Restauración terminada en 1.740081149 s.
+Tablas comparadas: 14 | conteos restaurada vs producción: IGUALES | PostGIS: 3.4.3
+{"blob":"2026/11/30/clickclak-20261130T033349Z.dump","descarga_s":0.091362379,"restauracion_s":1.740081149,"total_s":10.192831174,"tablas":14,"conteos":"IGUALES","postgis":"3.4.3"}

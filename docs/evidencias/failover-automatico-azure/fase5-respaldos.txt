@@ -1,0 +1,14 @@
+== respaldos con la imagen nueva (Sun Nov 29 23:18:07 HPS 2026)
+respaldar.sh:IMAGEN="postgis/postgis:16-3.7"
+restaurar.sh:IMAGEN="postgis/postgis:16-3.7"
+docker.io/postgis/postgis:16-3.7
+2026-11-30T04:18:24Z respaldando (preferencia: standby)...
+{"blob":"respaldos/2026/11/30/clickclak-20261130T041824Z.dump","bytes":66455,"dump_s":1.470435066,"subida_s":0.163902841,"total_s":1.634337907,"fecha":"20261130T041824Z"}
+Respaldo: 2026/11/30/clickclak-20261130T041824Z.dump
+Integridad verificada (SHA-256 coincide). Descarga: .088712763 s, 66455 bytes.
+Restauración terminada en 1.055362064 s.
+Tablas comparadas: 14 | conteos restaurada vs producción: IGUALES | PostGIS: 3.7.0
+{"blob":"2026/11/30/clickclak-20261130T041824Z.dump","descarga_s":0.088712763,"restauracion_s":1.055362064,"total_s":7.421774173,"tablas":14,"conteos":"IGUALES","postgis":"3.7.0"}
+respaldos programados reactivados:
+5 * * * * sh $HOME/respaldos/respaldar.sh >> $HOME/respaldos/cron.log 2>&1
+30 3 * * 0 sh $HOME/respaldos/restaurar.sh >> $HOME/respaldos/cron.log 2>&1

@@ -1,0 +1,34 @@
+== monitoreo (Sun Nov 29 23:19:03 HPS 2026)
+ Container clickclak-exportadores-postgres-exporter-1  Started
+clickclak-nodo1 pg_up: pg_up 1
+ Container clickclak-exportadores-postgres-exporter-1  Started
+clickclak-nodo2 pg_up: pg_up 1
+  SUCCESS: 17 rules found
+  SUCCESS: 10 rules found
+ Container clickclak-testigo-grafana-1  Running
+ Container clickclak-testigo-prometheus-1  Starting
+ Container clickclak-testigo-prometheus-1  Started
+-- objetivos
+backend nodo1 up 
+backend nodo2 up 
+contenedores nodo1 up 
+contenedores nodo2 up 
+etcd nodo1 up 
+etcd nodo2 up 
+etcd testigo up 
+nodos nodo1 up 
+nodos nodo2 up 
+nodos testigo up 
+patroni nodo1 up 
+patroni nodo2 up 
+postgres nodo1 up 
+postgres nodo2 up 
+prometheus - up 
+sonda-nodos nodo1 up 
+sonda-nodos nodo2 up 
+sonda-publica - up 
+-- alertas activas
+-- primaria segun Patroni
+nodo2=0
+nodo1=1
+Sun Nov 29 23:20:12 HPS 2026

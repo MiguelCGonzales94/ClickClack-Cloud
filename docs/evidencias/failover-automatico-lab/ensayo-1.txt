@@ -1,0 +1,21 @@
+[19:44:01] == 0. Precondiciones
+[19:44:03] primaria = nodo1, réplica síncrona = nodo2
+[19:44:03] == 1. Escritor continuo
+[19:44:14] == 2. Se apaga el nodo1 (pg-nodo1 y etcd1). Nadie promueve a mano.
+[19:44:15] == 3. Esperando la promoción automática (máximo 120 s)
+[19:44:45] nodo2 es primaria a los 31 s
+[19:45:00] == 4. Se enciende el nodo1. Nadie lo reincorpora a mano.
+[19:45:21] == 5. Resultados
+  promocion_automatica_s : 31
+  corte_de_escritura_s   : 31.6
+  escrituras_confirmadas : 103
+  escrituras_presentes   : 103
+  primarias_al_final     : 1
+  nodo_caido_es_replica  : si
++ Cluster: clickclak (7713758381794590750) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | pg-nodo1 | Sync Standby | streaming |  2 |         0 |
+| nodo2  | pg-nodo2 | Leader       | running   |  2 |           |
++--------+----------+--------------+-----------+----+-----------+
+[19:45:24] APROBADA

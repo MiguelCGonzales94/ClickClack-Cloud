@@ -1,0 +1,34 @@
+[21:32:18] == 0. Levantando la aplicación completa
+[21:32:55] == 1. Frontends y proxy
+  [OK] nodo1 /salud (200)
+  [OK] nodo1 puerto 443: página (si)
+  [OK] nodo1 puerto 443: código de la página (/assets/index-CirFkF70.js) (200)
+  [OK] nodo1 puerto 8443: página (si)
+  [OK] nodo1 puerto 8443: código de la página (/assets/index-CVNFk8ur.js) (200)
+  [OK] nodo1 cabecera X-Nodo (nodo1)
+  [OK] nodo2 /salud (200)
+  [OK] nodo2 puerto 443: página (si)
+  [OK] nodo2 puerto 443: código de la página (/assets/index-CirFkF70.js) (200)
+  [OK] nodo2 puerto 8443: página (si)
+  [OK] nodo2 puerto 8443: código de la página (/assets/index-CVNFk8ur.js) (200)
+  [OK] nodo2 cabecera X-Nodo (nodo2)
+  [OK] /actuator no se publica (404)
+[21:33:04] == 2. Inicio de sesión
+  [OK] contraseña equivocada (401)
+  [OK] administrador entra por el panel (nodo1) (200)
+  [OK] la sesión del nodo1 sirve en el nodo2 (200)
+  [OK] cierre de sesión en el nodo2 (204)
+  [OK] la sesión cerrada ya no sirve en el nodo1 (401)
+  [OK] entra por la app de campo (nodo2) (200)
+[21:33:11] == 3. Failover con la sesión abierta
+[21:33:24] primaria = nodo2: se apaga el nodo completo
+  [OK] el nodo1 vuelve a atender (si)
+  [OK] la sesión sigue abierta en el nodo1 (200)
+  [OK] se puede iniciar sesión con el nodo2 apagado (200)
+[21:34:26] == 4. Se enciende el nodo2
+  [OK] el nodo2 vuelve solo como réplica y atiende (si)
+  atiende_de_nuevo_a_los_s : 51
+  mayor_corte_visto_s      : 44
+  peticiones ok / fallidas : 93 / 6
+  [OK] ninguna petición autenticada rechazada (401/403) (0)
+Comprobaciones fallidas: 0

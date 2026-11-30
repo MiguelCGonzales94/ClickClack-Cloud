@@ -1,0 +1,151 @@
+# Compose de PRODUCCIÓN con failover automático (Patroni). Sustituye a docker-compose.prod.yml + nodos/*.yml
+# en AMBOS nodos; los archivos anteriores se conservan para poder revertir. etcd va aparte
+# (docker-compose.etcd.yml). Uso, desde infra/:  sh scripts/desplegar-ha.sh
+name: clickclak
+
+services:
+  # PostgreSQL gestionado por Patroni: quién es primaria lo decide el clúster, no este archivo.
+  postgres:
+    build:
+      context: ./ha
+    image: clickclak-patroni:16-3.7
+    restart: unless-stopped
+    networks: [datos]
+    mem_limit: 640m
+    ports:
+      # Solo en la IP privada del nodo: base de datos y API de Patroni.
+      - "${IP_NODO:?Falta IP_NODO}:5432:5432"
+      - "${IP_NODO}:8008:8008"
+    environment:
+      PATRONI_NAME: ${ETCD_NOMBRE:?Falta ETCD_NOMBRE}
+      PATRONI_RESTAPI_CONNECT_ADDRESS: ${IP_NODO}:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: ${IP_NODO}:5432
+      PATRONI_SUPERUSER_USERNAME: clickclak
+      PATRONI_SUPERUSER_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en infra/.env}
+      PATRONI_REPLICATION_USERNAME: replicador
+      PATRONI_REPLICATION_PASSWORD: ${REPLICA_PASSWORD:?Falta REPLICA_PASSWORD en infra/.env}
+      PATRONI_REWIND_USERNAME: rebobinador
+      PATRONI_REWIND_PASSWORD: ${REWIND_CLAVE:?Falta REWIND_CLAVE en infra/.env}
+      PATRONI_RESTAPI_USERNAME: patroni
+      PATRONI_RESTAPI_PASSWORD: ${PATRONI_API_CLAVE:?Falta PATRONI_API_CLAVE en infra/.env}
+    volumes:
+      # Volumen NUEVO: el anterior (postgres_data) queda intacto para revertir.
+      - postgres_ha_data:/var/lib/postgresql/data
+      - ./ha/prod/patroni.yml:/etc/patroni/patroni.yml:ro
+      - /etc/clickclak/tls-ha:/tls-origen:ro
+    healthcheck:
+      # Por el socket local: por red, pg_hba rechaza al usuario root y llenaba el registro.
+      test: ["CMD-SHELL", "pg_isready -q -U clickclak -d clickclak"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ../backend
+    restart: unless-stopped
+    # Está en las dos redes: recibe del proxy (web) y habla con la base (datos). Sin privilegios,
+    # sin capacidades de Linux y con límite de memoria (el heap de Java va acotado más abajo).
+    networks: [web, datos]
+    mem_limit: 900m
+    volumes:
+      # CA interna para verificar el certificado de PostgreSQL (sslmode=verify-full).
+      - /etc/clickclak/tls-ha/ca.crt:/certs/ca.crt:ro
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Métricas para Prometheus: solo en la IP privada (el proxy no enruta /actuator).
+    ports:
+      - "${IP_NODO}:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # Los dos nodos en la URL: el driver sigue a la primaria que elija Patroni.
+      DB_URL: jdbc:postgresql://10.0.0.4:5432,10.0.0.5:5432/clickclak?targetServerType=primary&connectTimeout=3&socketTimeout=30&tcpKeepAlive=true&sslmode=verify-full&sslrootcert=/certs/ca.crt
+      DB_USER: clickclak
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en infra/.env}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en infra/.env}
+      # Clave del usuario `prometheus` (HTTP Basic en /actuator/prometheus). Misma en todos los nodos.
+      METRICAS_CLAVE: ${METRICAS_CLAVE:-}
+      # Histograma de latencia de las peticiones HTTP: permite calcular el p95 (alerta y tablero).
+      MANAGEMENT_METRICS_DISTRIBUTION_PERCENTILESHISTOGRAM_HTTP_SERVER_REQUESTS: "true"
+      # WebAuthn exige el dominio efectivo (rp-id) y el origen exacto con esquema.
+      WEBAUTHN_RP_ID: ${DOMINIO:?Falta DOMINIO en infra/.env}
+      WEBAUTHN_ORIGENES: https://${DOMINIO}
+      # Heap acotado: el resto de la memoria es de Postgres, Nginx y el sistema.
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx640m -XX:+UseSerialGC
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 40s
+
+  # Los frontends son Nginx sin privilegios (puerto 8080, usuario 101) con HEALTHCHECK propio.
+  frontend-admin:
+    build:
+      context: ../frontend-admin
+    restart: unless-stopped
+    networks: [web]
+    mem_limit: 64m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend-campo:
+    build:
+      context: ../frontend-campo
+    restart: unless-stopped
+    networks: [web]
+    mem_limit: 64m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Único punto de entrada público: termina TLS y reparte a los frontends y a la API.
+  #   443  -> app de campo (PWA)      8443 -> panel administrativo      80 -> redirección + desafío ACME
+  proxy:
+    build:
+      context: ./nginx
+    restart: unless-stopped
+    networks: [web]
+    mem_limit: 128m
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend-admin:
+        condition: service_healthy
+      frontend-campo:
+        condition: service_healthy
+    environment:
+      DOMINIO: ${DOMINIO:?Falta DOMINIO en infra/.env}
+      # Nombre de este nodo en la cabecera X-Nodo.
+      NODO: ${ETCD_NOMBRE}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8443:8443"
+    volumes:
+      - ./nginx/plantillas:/etc/nginx/templates:ro
+      # Sin esto la imagen deja activa su página de bienvenida para cualquier Host "localhost".
+      - ./nginx/vacio.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/10-seleccionar-certificado.envsh:/docker-entrypoint.d/10-seleccionar-certificado.envsh:ro
+      # Certificado real de Let's Encrypt (lo gestiona certbot en el host) y, mientras no exista,
+      # uno autofirmado temporal para que el stack funcione desde el primer despliegue.
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /etc/clickclak/tls-temporal:/etc/tls-temporal:ro
+      - /var/www/certbot:/var/www/certbot:ro
+
+# Redes segmentadas (ver docker-compose.prod.yml).
+networks:
+  web:
+  datos:
+
+volumes:
+  postgres_ha_data:

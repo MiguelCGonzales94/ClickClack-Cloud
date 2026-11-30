@@ -1,0 +1,11 @@
+== 3.5 certificados (Sun Nov 29 22:34:11 HPS 2026)
+CA reemitida (vence igual que la actual: en 1088 días)
+nodo1 (10.0.0.4): certificado emitido
+nodo2 (10.0.0.5): certificado emitido
+testigo (10.0.0.6): certificado emitido
+monitor (10.0.0.6): certificado emitido
+/home/azureuser/pki/ha/nodo1/node.crt: OK
+/home/azureuser/pki/ha/nodo2/node.crt: OK
+/home/azureuser/pki/ha/testigo/node.crt: OK
+/home/azureuser/pki/ha/monitor/node.crt: OK
+Copiar cada carpeta SOLO a su servidor, en /etc/clickclak/tls-ha/ (ca.crt, node.crt, node.key).

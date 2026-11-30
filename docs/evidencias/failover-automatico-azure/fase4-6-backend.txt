@@ -1,0 +1,17 @@
+== backend sin proxy, sin acceso público (Sun Nov 29 23:14:53 HPS 2026)
+ Container clickclak-backend-1  Started
+nodo1 backend health=200
+[clickclak-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.061s)
+[clickclak-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[clickclak-backend] [           main] c.c.backend.ClickClakBackendApplication  : Started ClickClakBackendApplication in 12.949 seconds (process running for 13.942)
+ Container clickclak-backend-1  Started
+nodo2 backend health=200
+[clickclak-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.075s)
+[clickclak-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[clickclak-backend] [           main] c.c.backend.ClickClakBackendApplication  : Started ClickClakBackendApplication in 12.897 seconds (process running for 13.825)
+10.0.0.5|10|t
+172.19.0.1|10|t
+== huella tras arrancar el backend (frente al volcado)
+idéntica al volcado
+web pública: 000 (000 = cerrada)
+Sun Nov 29 23:15:38 HPS 2026

@@ -1,0 +1,26 @@
+== nodo 2 (ahora réplica): certificado y watchdog (Sun Nov 29 23:36:23 HPS 2026)
+misma CA
+/etc/clickclak/tls-ha/node.crt: OK
+crw------- 1 999 999 10, 130 Nov 30 04:36 /dev/watchdog
+ Container clickclak-postgres-1  Healthy
+PostgreSQL gestionado por Patroni en marcha.
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Leader       | running   |  5 |           |
+| nodo2  | 10.0.0.5 | Sync Standby | streaming |  5 |         0 |
++--------+----------+--------------+-----------+----+-----------+
+clickclak-nodo1: watchdog=active dispositivo=escribible errores_25s=0
+grep: warning: ? at start of expression
+clickclak-nodo2: watchdog=inactive dispositivo=escribible errores_25s=0
+grep: warning: ? at start of expression
+OK     miembros de etcd sanos                           3
+OK     líderes en marcha                               1
+OK     réplica síncrona en streaming                  1
+OK     líneas de tiempo distintas                      1
+OK     parámetros pendientes de reinicio               0
+OK     TLS en PostgreSQL                                on
+OK     replicación cifrada                             t
+OK     permisos de pg_rewind en la base postgres        t
+200 nodo2 | 200 nodo1 | 200 nodo2 | 200 nodo2 | 200 nodo2 | 200 nodo2 | 
+Sun Nov 29 23:37:20 HPS 2026

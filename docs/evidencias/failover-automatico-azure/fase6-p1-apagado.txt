@@ -1,0 +1,37 @@
+== PRUEBA P1: apagar el nodo 1 (primaria) desde Azure (Sun Nov 29 23:24:41 HPS 2026)
+OK     miembros de etcd sanos                           3
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Leader       | running   |  3 |           |
+| nodo2  | 10.0.0.5 | Sync Standby | streaming |  3 |         0 |
++--------+----------+--------------+-----------+----+-----------+
+OK     líderes en marcha                               1
+OK     réplica síncrona en streaming                  1
+OK     líneas de tiempo distintas                      1
+OK     parámetros pendientes de reinicio               0
+OK     TLS en PostgreSQL                                on
+== escritor de prueba (tabla temporal _prueba_failover)
+escrituras de base: 79
+== T0 Sun Nov 29 23:25:05 HPS 2026: az vm deallocate vm-clickclak
+orden enviada
+nodo2 es primaria a los 50 s de la orden (medido con el retardo de SSH)
++ Cluster: clickclak (7713812210557620257) -+-----------+
+| Member | Host     | Role   | State   | TL | Lag in MB |
++--------+----------+--------+---------+----+-----------+
+| nodo2  | 10.0.0.5 | Leader | running |  4 |           |
++--------+----------+--------+---------+----+-----------+
+== alertas (Sun Nov 29 23:26:40 HPS 2026)
+LatenciaP95Alta pending nodo2
+PatroniMiembroCaido firing nodo1
+SinReplicaSincrona firing 
+CambioDeLider firing nodo2
+PostgresSinMetricas firing nodo1
+EtcdMiembroCaido firing nodo1
+NodoCaido firing nodo1
+BackendCaido firing nodo1
+NodoFueraDelReparto firing nodo1
+primaria nodo2=1
+VM deallocated
+escrituras ok hasta ahora: 156
+Sun Nov 29 23:26:46 HPS 2026

@@ -1,0 +1,22 @@
+== clickclak-nodo1: veces: 3
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/postgresql/__init__.py", line 1085, in get_replication_connection_cursor
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/postgresql/connection.py", line 158, in get_connection_cursor
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/psycopg.py", line 123, in connect
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/psycopg.py", line 77, in _connect
+  File "/opt/patroni/lib/python3.13/site-packages/psycopg/connection.py", line 119, in connect
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/postgresql/__init__.py", line 1085, in get_replication_connection_cursor
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/postgresql/connection.py", line 158, in get_connection_cursor
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/psycopg.py", line 123, in connect
+X509v3 Subject Alternative Name: 
+    IP Address:10.0.0.4, IP Address:127.0.0.1, DNS:postgres
+== clickclak-nodo2: veces: 49
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/postgresql/__init__.py", line 1085, in get_replication_connection_cursor
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/postgresql/connection.py", line 158, in get_connection_cursor
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/psycopg.py", line 123, in connect
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/psycopg.py", line 77, in _connect
+  File "/opt/patroni/lib/python3.13/site-packages/psycopg/connection.py", line 119, in connect
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/postgresql/__init__.py", line 1085, in get_replication_connection_cursor
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/postgresql/connection.py", line 158, in get_connection_cursor
+  File "/opt/patroni/lib/python3.13/site-packages/patroni/psycopg.py", line 123, in connect
+X509v3 Subject Alternative Name: 
+    IP Address:10.0.0.5, IP Address:127.0.0.1, DNS:postgres

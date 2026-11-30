@@ -1,0 +1,36 @@
+# Un miembro de etcd por servidor (nodo 1, nodo 2 y testigo). Proyecto aparte: redesplegar la aplicación no
+# lo toca. Se usa desde infra/ con las variables IP_NODO y ETCD_NOMBRE (nodo1 | nodo2 | testigo):
+#     sudo docker compose -f docker-compose.etcd.yml --env-file .env.etcd up -d
+# Red del host para no depender de NAT entre miembros: escucha SOLO en la IP privada y en 127.0.0.1.
+name: clickclak-etcd
+
+services:
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.21
+    restart: unless-stopped
+    network_mode: host
+    mem_limit: 256m
+    environment:
+      ETCD_NAME: ${ETCD_NOMBRE:?Falta ETCD_NOMBRE}
+      ETCD_DATA_DIR: /etcd-data
+      ETCD_INITIAL_CLUSTER: nodo1=https://10.0.0.4:2380,nodo2=https://10.0.0.5:2380,testigo=https://10.0.0.6:2380
+      ETCD_INITIAL_CLUSTER_STATE: new
+      ETCD_INITIAL_CLUSTER_TOKEN: clickclak-prod
+      ETCD_LISTEN_CLIENT_URLS: https://${IP_NODO:?Falta IP_NODO}:2379,https://127.0.0.1:2379
+      ETCD_ADVERTISE_CLIENT_URLS: https://${IP_NODO}:2379
+      ETCD_LISTEN_PEER_URLS: https://${IP_NODO}:2380
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: https://${IP_NODO}:2380
+      ETCD_CERT_FILE: /tls/node.crt
+      ETCD_KEY_FILE: /tls/node.key
+      ETCD_TRUSTED_CA_FILE: /tls/ca.crt
+      ETCD_CLIENT_CERT_AUTH: "true"
+      ETCD_PEER_CERT_FILE: /tls/node.crt
+      ETCD_PEER_KEY_FILE: /tls/node.key
+      ETCD_PEER_TRUSTED_CA_FILE: /tls/ca.crt
+      ETCD_PEER_CLIENT_CERT_AUTH: "true"
+    volumes:
+      - etcd_datos:/etcd-data
+      - /etc/clickclak/tls-ha:/tls:ro
+
+volumes:
+  etcd_datos:

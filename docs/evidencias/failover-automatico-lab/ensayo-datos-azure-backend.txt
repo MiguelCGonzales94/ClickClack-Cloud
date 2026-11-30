@@ -1,0 +1,6 @@
+backend con datos reales: app1=200 app2=200
+[clickclak-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.138s)
+[clickclak-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[clickclak-backend] [           main] c.c.backend.ClickClakBackendApplication  : Started ClickClakBackendApplication in 23.729 seconds (process running for 26.056)
+migraciones=5 ultima=5
+claves de roles presentes: monitoreo,respaldo

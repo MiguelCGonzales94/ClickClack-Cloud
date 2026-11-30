@@ -1,0 +1,50 @@
+[22:27:52] == 1. CA como la actual y certificados de producción
+  CA reemitida (vence igual que la actual: en 900 días)
+  nodo1 (10.0.0.4): certificado emitido
+  nodo2 (10.0.0.5): certificado emitido
+  testigo (10.0.0.6): certificado emitido
+  monitor (10.0.0.6): certificado emitido
+  /t/pki/ha/nodo1/node.crt: OK
+  /t/pki/ha/nodo2/node.crt: OK
+  /t/pki/ha/testigo/node.crt: OK
+  /t/pki/ha/monitor/node.crt: OK
+  Copiar cada carpeta SOLO a su servidor, en /etc/clickclak/tls-ha/ (ca.crt, node.crt, node.key).
+[22:28:00] == 2. Base de origen 16-3.4, como la actual (con las extensiones que instala esa imagen y sus roles)
+NOTICE:  extension "postgis" already exists, skipping
+  Volcado en /tmp/tmp.XlIn007xHy/volcado: 60271 bytes, 17 tablas.
+  [OK] la base de origen tiene el geocodificador (1)
+[22:28:11] == 3. Patroni con la configuración de producción
+  [OK] clúster formado (si)
+[22:30:00] == 4. Restauración con restaurar-lider.sh
+  RESTAURACIÓN APROBADA: contenido, índices, restricciones y roles idénticos.
+  [OK] restauración aprobada (si)
+  [OK] una segunda restauración se rechaza (no)
+  OK     miembros de etcd sanos                           3
+  OK     líderes en marcha                               1
+  OK     réplica síncrona en streaming                  1
+  OK     líneas de tiempo distintas                      1
+  OK     parámetros pendientes de reinicio               0
+  OK     TLS en PostgreSQL                                on
+  OK     replicación cifrada                             t
+  OK     permisos de pg_rewind en la base postgres        t
+  [OK] verificar-ha.sh en el líder (si)
+[22:30:43] == 5. Acceso: solo cifrado y solo desde las redes previstas
+  [OK] monitoreo (clave restaurada) con verify-full (entra)
+  [OK] respaldo (clave restaurada), cliente 16-3.4 (entra)
+  [OK] sin cifrar (rechazado)
+  [OK] desde una red no prevista (rechazado)
+[22:31:13] == 6. Backend con la URL de producción y failover
+  [OK] backend sano con la URL de producción (200)
+  [OK] nodo2 se promueve y el backend vuelve (45 s) (si)
+  OK     miembros de etcd sanos                           3
+  | nodo1  | 10.0.0.4 | Sync Standby | streaming |  2 |         0 |
+  | nodo2  | 10.0.0.5 | Leader       | running   |  2 |           |
+  OK     líderes en marcha                               1
+  OK     réplica síncrona en streaming                  1
+  OK     líneas de tiempo distintas                      1
+  OK     parámetros pendientes de reinicio               0
+  OK     TLS en PostgreSQL                                on
+  OK     replicación cifrada                             t
+  OK     permisos de pg_rewind en la base postgres        t
+  [OK] tras volver el nodo1, verificar-ha.sh en el nuevo líder (si)
+Comprobaciones fallidas: 0

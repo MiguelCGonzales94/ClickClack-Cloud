@@ -1,0 +1,49 @@
+== P2: encender el nodo 1 (Sun Nov 29 23:27:01 HPS 2026)
+VM iniciada a los 16 s
+nodo1 es réplica síncrona a los 49 s de la orden
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Sync Standby | streaming |  4 |         0 |
+| nodo2  | 10.0.0.5 | Leader       | running   |  4 |           |
++--------+----------+--------------+-----------+----+-----------+
+nodo1 /salud=200
+== pg_rewind / reincorporación
+clickclak-nodo1
+2026-11-30 04:27:40,244 INFO: starting as a secondary
+2026-11-30 04:27:42,314 INFO: no action. I am (nodo1), a secondary, and following a leader (nodo2)
+2026-11-30 04:27:43,448 INFO: no action. I am (nodo1), a secondary, and following a leader (nodo2)
+2026-11-30 04:27:48,221 ERROR: Can not fetch local timeline and lsn from replication connection
+2026-11-30 04:27:49.591 UTC [124] ERROR:  recovery is in progress
+2026-11-30 04:27:53,481 INFO: no action. I am (nodo1), a secondary, and following a leader (nodo2)
+clickclak-exportadores-postgres-exporter-1 | Up 27 seconds
+clickclak-proxy-1 | Up 26 seconds
+clickclak-backend-1 | Up 26 seconds (healthy)
+clickclak-postgres-1 | Up 26 seconds (healthy)
+clickclak-etcd-etcd-1 | Up 27 seconds
+clickclak-exportadores-cadvisor-1 | Up 26 seconds (healthy)
+clickclak-frontend-campo-1 | Up 26 seconds (healthy)
+clickclak-frontend-admin-1 | Up 27 seconds (healthy)
+clickclak-exportadores-node-exporter-1 | Up 27 seconds
+OK     miembros de etcd sanos                           3
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Sync Standby | streaming |  4 |         0 |
+| nodo2  | 10.0.0.5 | Leader       | running   |  4 |           |
++--------+----------+--------------+-----------+----+-----------+
+OK     líderes en marcha                               1
+OK     réplica síncrona en streaming                  1
+OK     líneas de tiempo distintas                      1
+OK     parámetros pendientes de reinicio               0
+OK     TLS en PostgreSQL                                on
+OK     replicación cifrada                             t
+OK     permisos de pg_rewind en la base postgres        t
+== resultados del escritor (reloj del nodo 2)
+  mayor corte de escritura : 32.9 s
+  cortes de más de 5 s     : 32.9 
+  confirmadas / presentes  : 416 / 416   (intentos con error: 10)
+  tablas de prueba restantes: 0
+== alertas al final (Sun Nov 29 23:28:46 HPS 2026)
+(fin de alertas)
+Sun Nov 29 23:28:47 HPS 2026

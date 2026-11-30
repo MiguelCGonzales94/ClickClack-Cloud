@@ -1,0 +1,36 @@
+== switchover nodo1 -> nodo2 (Sun Nov 29 23:13:33 HPS 2026)
+2026-11-30 04:13:37.43386 Successfully switched over to "nodo2"
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Sync Standby | streaming |  2 |         0 |
+| nodo2  | 10.0.0.5 | Leader       | running   |  2 |           |
++--------+----------+--------------+-----------+----+-----------+
+OK     miembros de etcd sanos                           3
+OK     líderes en marcha                               1
+OK     réplica síncrona en streaming                  1
+OK     líneas de tiempo distintas                      1
+OK     parámetros pendientes de reinicio               0
+OK     TLS en PostgreSQL                                on
+OK     replicación cifrada                             t
+OK     permisos de pg_rewind en la base postgres        t
+== switchover nodo2 -> nodo1 (Sun Nov 29 23:14:05 HPS 2026)
+2026-11-30 04:14:09.03905 Successfully switched over to "nodo1"
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Leader       | running   |  3 |           |
+| nodo2  | 10.0.0.5 | Sync Standby | streaming |  3 |         0 |
++--------+----------+--------------+-----------+----+-----------+
+OK     miembros de etcd sanos                           3
+OK     líderes en marcha                               1
+OK     réplica síncrona en streaming                  1
+OK     líneas de tiempo distintas                      1
+OK     parámetros pendientes de reinicio               0
+OK     TLS en PostgreSQL                                on
+OK     replicación cifrada                             t
+OK     permisos de pg_rewind en la base postgres        t
+== uso de pg_rewind
+clickclak-nodo1:
+clickclak-nodo2:
+Sun Nov 29 23:14:42 HPS 2026

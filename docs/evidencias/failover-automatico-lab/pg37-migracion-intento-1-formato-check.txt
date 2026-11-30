@@ -1,0 +1,103 @@
+[21:02:23] == 1. Copiando infra_postgres_data (solo lectura) a un volumen temporal
+[21:02:35] == 2. Volcado con la imagen vieja (sin red)
+  volcado: 64840 bytes; roles propios: 0
+[21:02:39] == 3. Clúster nuevo vacío con Patroni
+[21:04:48] == 4. Restaurando en la primaria por TLS
+[21:04:56] == 5. Verificación
+  tabla asignacion 1 filas
+  tabla bitacora_auditoria 30 filas
+  tabla desafio_webauthn 0 filas
+  tabla dispositivo 2 filas
+  tabla flyway_schema_history 6 filas
+  tabla horario 1 filas
+  tabla incidencia 8 filas
+  tabla incidencia_adjunto 0 filas
+  tabla incidencia_historial 19 filas
+  tabla intento_fallido 1 filas
+  tabla marcacion 6 filas
+  tabla proyecto 2 filas
+  tabla rol 3 filas
+  tabla spatial_ref_sys 8500 filas
+  tabla token_recuperacion 0 filas
+  tabla token_revocado 1 filas
+  tabla ubicacion 1 filas
+  tabla usuario 7 filas
+  elementos comparados: 18 tablas, 12 secuencias, 53 índices, 63 restricciones
+  primaria: DIFIERE
+93c93
+< restriccion bitacora_auditoria ck_bitacora_accion CHECK (((accion)::text = ANY ((ARRAY['CREACION'::character varying, 'MODIFICACION'::character varying, 'ELIMINACION'::character varying])::text[])))
+---
+> restriccion bitacora_auditoria ck_bitacora_accion CHECK (((accion)::text = ANY (ARRAY[('CREACION'::character varying)::text, ('MODIFICACION'::character varying)::text, ('ELIMINACION'::character vary
+95c95
+< restriccion desafio_webauthn desafio_webauthn_tipo_check CHECK (((tipo)::text = ANY ((ARRAY['REGISTRO'::character varying, 'AUTENTICACION'::character varying])::text[])))
+---
+> restriccion desafio_webauthn desafio_webauthn_tipo_check CHECK (((tipo)::text = ANY (ARRAY[('REGISTRO'::character varying)::text, ('AUTENTICACION'::character varying)::text])))
+105c105
+< restriccion incidencia ck_incidencia_estado CHECK (((estado)::text = ANY ((ARRAY['REGISTRADA'::character varying, 'EN_REVISION'::character varying, 'APROBADA'::character varying, 'RECHAZADA'::charac
+---
+> restriccion incidencia ck_incidencia_estado CHECK (((estado)::text = ANY (ARRAY[('REGISTRADA'::character varying)::text, ('EN_REVISION'::character varying)::text, ('APROBADA'::character varying)::te
+107c107
+< restriccion incidencia ck_incidencia_tipo CHECK (((tipo)::text = ANY ((ARRAY['TARDANZA'::character varying, 'AUSENCIA'::character varying, 'OLVIDO_REGISTRO'::character varying, 'PERMISO'::character 
+---
+> restriccion incidencia ck_incidencia_tipo CHECK (((tipo)::text = ANY (ARRAY[('TARDANZA'::character varying)::text, ('AUSENCIA'::character varying)::text, ('OLVIDO_REGISTRO'::character varying)::text
+115,116c115,116
+< restriccion incidencia_historial ck_incidencia_historial_estado_anterior CHECK (((estado_anterior IS NULL) OR ((estado_anterior)::text = ANY ((ARRAY['REGISTRADA'::character varying, 'EN_REVISION'::c
+< restriccion incidencia_historial ck_incidencia_historial_estado_nuevo CHECK (((estado_nuevo)::text = ANY ((ARRAY['REGISTRADA'::character varying, 'EN_REVISION'::character varying, 'APROBADA'::charac
+---
+> restriccion incidencia_historial ck_incidencia_historial_estado_anterior CHECK (((estado_anterior IS NULL) OR ((estado_anterior)::text = ANY (ARRAY[('REGISTRADA'::character varying)::text, ('EN_REVI
+> restriccion incidencia_historial ck_incidencia_historial_estado_nuevo CHECK (((estado_nuevo)::text = ANY (ARRAY[('REGISTRADA'::character varying)::text, ('EN_REVISION'::character varying)::text, ('A
+123c123
+< restriccion marcacion ck_marcacion_estado_validacion CHECK (((estado_validacion)::text = ANY ((ARRAY['VALIDO'::character varying, 'OBSERVADO'::character varying, 'FUERA_DE_TOLERANCIA'::character var
+---
+> restriccion marcacion ck_marcacion_estado_validacion CHECK (((estado_validacion)::text = ANY (ARRAY[('VALIDO'::character varying)::text, ('OBSERVADO'::character varying)::text, ('FUERA_DE_TOLERANCIA
+125c125
+< restriccion marcacion ck_marcacion_tipo_evento CHECK (((tipo_evento)::text = ANY ((ARRAY['ENTRADA'::character varying, 'INICIO_REFRIGERIO'::character varying, 'FIN_REFRIGERIO'::character varying, 'S
+---
+> restriccion marcacion ck_marcacion_tipo_evento CHECK (((tipo_evento)::text = ANY (ARRAY[('ENTRADA'::character varying)::text, ('INICIO_REFRIGERIO'::character varying)::text, ('FIN_REFRIGERIO'::chara
+133c133
+< restriccion rol ck_rol_nombre CHECK (((nombre)::text = ANY ((ARRAY['COLABORADOR'::character varying, 'SUPERVISOR'::character varying, 'RRHH_ADMIN'::character varying])::text[])))
+---
+> restriccion rol ck_rol_nombre CHECK (((nombre)::text = ANY (ARRAY[('COLABORADOR'::character varying)::text, ('SUPERVISOR'::character varying)::text, ('RRHH_ADMIN'::character varying)::text])))
+  réplica: DIFIERE
+93c93
+< restriccion bitacora_auditoria ck_bitacora_accion CHECK (((accion)::text = ANY ((ARRAY['CREACION'::character varying, 'MODIFICACION'::character varying, 'ELIMINACION'::character varying])::text[])))
+---
+> restriccion bitacora_auditoria ck_bitacora_accion CHECK (((accion)::text = ANY (ARRAY[('CREACION'::character varying)::text, ('MODIFICACION'::character varying)::text, ('ELIMINACION'::character vary
+95c95
+< restriccion desafio_webauthn desafio_webauthn_tipo_check CHECK (((tipo)::text = ANY ((ARRAY['REGISTRO'::character varying, 'AUTENTICACION'::character varying])::text[])))
+---
+> restriccion desafio_webauthn desafio_webauthn_tipo_check CHECK (((tipo)::text = ANY (ARRAY[('REGISTRO'::character varying)::text, ('AUTENTICACION'::character varying)::text])))
+105c105
+< restriccion incidencia ck_incidencia_estado CHECK (((estado)::text = ANY ((ARRAY['REGISTRADA'::character varying, 'EN_REVISION'::character varying, 'APROBADA'::character varying, 'RECHAZADA'::charac
+---
+> restriccion incidencia ck_incidencia_estado CHECK (((estado)::text = ANY (ARRAY[('REGISTRADA'::character varying)::text, ('EN_REVISION'::character varying)::text, ('APROBADA'::character varying)::te
+107c107
+< restriccion incidencia ck_incidencia_tipo CHECK (((tipo)::text = ANY ((ARRAY['TARDANZA'::character varying, 'AUSENCIA'::character varying, 'OLVIDO_REGISTRO'::character varying, 'PERMISO'::character 
+---
+> restriccion incidencia ck_incidencia_tipo CHECK (((tipo)::text = ANY (ARRAY[('TARDANZA'::character varying)::text, ('AUSENCIA'::character varying)::text, ('OLVIDO_REGISTRO'::character varying)::text
+115,116c115,116
+< restriccion incidencia_historial ck_incidencia_historial_estado_anterior CHECK (((estado_anterior IS NULL) OR ((estado_anterior)::text = ANY ((ARRAY['REGISTRADA'::character varying, 'EN_REVISION'::c
+< restriccion incidencia_historial ck_incidencia_historial_estado_nuevo CHECK (((estado_nuevo)::text = ANY ((ARRAY['REGISTRADA'::character varying, 'EN_REVISION'::character varying, 'APROBADA'::charac
+---
+> restriccion incidencia_historial ck_incidencia_historial_estado_anterior CHECK (((estado_anterior IS NULL) OR ((estado_anterior)::text = ANY (ARRAY[('REGISTRADA'::character varying)::text, ('EN_REVI
+> restriccion incidencia_historial ck_incidencia_historial_estado_nuevo CHECK (((estado_nuevo)::text = ANY (ARRAY[('REGISTRADA'::character varying)::text, ('EN_REVISION'::character varying)::text, ('A
+123c123
+< restriccion marcacion ck_marcacion_estado_validacion CHECK (((estado_validacion)::text = ANY ((ARRAY['VALIDO'::character varying, 'OBSERVADO'::character varying, 'FUERA_DE_TOLERANCIA'::character var
+---
+> restriccion marcacion ck_marcacion_estado_validacion CHECK (((estado_validacion)::text = ANY (ARRAY[('VALIDO'::character varying)::text, ('OBSERVADO'::character varying)::text, ('FUERA_DE_TOLERANCIA
+125c125
+< restriccion marcacion ck_marcacion_tipo_evento CHECK (((tipo_evento)::text = ANY ((ARRAY['ENTRADA'::character varying, 'INICIO_REFRIGERIO'::character varying, 'FIN_REFRIGERIO'::character varying, 'S
+---
+> restriccion marcacion ck_marcacion_tipo_evento CHECK (((tipo_evento)::text = ANY (ARRAY[('ENTRADA'::character varying)::text, ('INICIO_REFRIGERIO'::character varying)::text, ('FIN_REFRIGERIO'::chara
+133c133
+< restriccion rol ck_rol_nombre CHECK (((nombre)::text = ANY ((ARRAY['COLABORADOR'::character varying, 'SUPERVISOR'::character varying, 'RRHH_ADMIN'::character varying])::text[])))
+---
+> restriccion rol ck_rol_nombre CHECK (((nombre)::text = ANY (ARRAY[('COLABORADOR'::character varying)::text, ('SUPERVISOR'::character varying)::text, ('RRHH_ADMIN'::character varying)::text])))
+  versión 16.16, PostGIS 3.7.0, collation 2.41
++ Cluster: clickclak (7713779176567107655) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | pg-nodo1 | Leader       | running   |  1 |           |
+| nodo2  | pg-nodo2 | Sync Standby | streaming |  1 |         0 |
++--------+----------+--------------+-----------+----+-----------+
+[21:05:02] MIGRACIÓN NO APROBADA

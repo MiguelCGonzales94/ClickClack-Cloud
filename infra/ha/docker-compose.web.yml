@@ -1,0 +1,94 @@
+# Proxy Nginx y frontends de cada nodo, con las MISMAS plantillas y Dockerfiles de producción.
+# Se usa junto con docker-compose.lab.yml y docker-compose.app.yml.
+# En el navegador (certificado de la CA del laboratorio: mostrará advertencia):
+#   nodo 1:  https://localhost:18443 (campo)   https://localhost:19443 (panel)
+#   nodo 2:  https://localhost:28443 (campo)   https://localhost:29443 (panel)
+x-campo: &campo
+  image: clickclak-frontend-campo:ha
+  build: ../../frontend-campo
+  restart: unless-stopped
+  mem_limit: 64m
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-admin: &admin
+  image: clickclak-frontend-admin:ha
+  build: ../../frontend-admin
+  restart: unless-stopped
+  mem_limit: 64m
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-proxy: &proxy
+  image: clickclak-proxy:ha
+  build: ../nginx
+  restart: unless-stopped
+  mem_limit: 128m
+  security_opt: ["no-new-privileges:true"]
+
+x-proxy-vol: &proxyvol
+  - ../nginx/plantillas:/etc/nginx/templates:ro
+  - ../nginx/vacio.conf:/etc/nginx/conf.d/default.conf:ro
+  - ../nginx/10-seleccionar-certificado.envsh:/docker-entrypoint.d/10-seleccionar-certificado.envsh:ro
+  - ./certs/web:/etc/tls-temporal:ro
+
+services:
+  # Cada backend queda además en la red web de su nodo con el nombre `backend`, como en producción.
+  app1:
+    networks:
+      default: {}
+      web1:
+        aliases: [backend]
+  app2:
+    networks:
+      default: {}
+      web2:
+        aliases: [backend]
+
+  campo1:
+    <<: *campo
+    networks:
+      web1:
+        aliases: [frontend-campo]
+    depends_on: [app1]
+  campo2:
+    <<: *campo
+    networks:
+      web2:
+        aliases: [frontend-campo]
+    depends_on: [app2]
+  admin1:
+    <<: *admin
+    networks:
+      web1:
+        aliases: [frontend-admin]
+    depends_on: [app1]
+  admin2:
+    <<: *admin
+    networks:
+      web2:
+        aliases: [frontend-admin]
+    depends_on: [app2]
+
+  proxy1:
+    <<: *proxy
+    environment:
+      DOMINIO: localhost
+      NODO: nodo1
+    volumes: *proxyvol
+    networks: [default, web1]
+    ports: ["127.0.0.1:18443:443", "127.0.0.1:19443:8443"]
+    depends_on: [campo1, admin1]
+  proxy2:
+    <<: *proxy
+    environment:
+      DOMINIO: localhost
+      NODO: nodo2
+    volumes: *proxyvol
+    networks: [default, web2]
+    ports: ["127.0.0.1:28443:443", "127.0.0.1:29443:8443"]
+    depends_on: [campo2, admin2]
+
+networks:
+  web1:
+  web2:

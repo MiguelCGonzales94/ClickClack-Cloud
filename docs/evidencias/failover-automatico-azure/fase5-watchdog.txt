@@ -1,0 +1,20 @@
+== watchdog en el nodo 1 (réplica) (Sun Nov 29 23:31:01 HPS 2026)
+crw------- 1 999 999 10, 130 Nov 30 04:31 /dev/watchdog
+Software Watchdog
+inactive
+ Container clickclak-postgres-1  Started
+ Container clickclak-postgres-1  Waiting
+ Container clickclak-postgres-1  Healthy
+PostgreSQL gestionado por Patroni en marcha.
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Sync Standby | streaming |  4 |         0 |
+| nodo2  | 10.0.0.5 | Leader       | running   |  4 |           |
++--------+----------+--------------+-----------+----+-----------+
+dispositivo en el contenedor:
+crw------- 1 999 999 10, 130 Nov 30 04:31 /dev/watchdog
+escribible por postgres
+2026-11-30 04:31:18,202 ERROR: Can not fetch local timeline and lsn from replication connection
+psycopg.OperationalError: connection failed: connection to server at "127.0.0.1", port 5432 failed: server certificate for "10.0.0.4" (and 2 other names) does not match host name "localhost"
+Sun Nov 29 23:31:23 HPS 2026

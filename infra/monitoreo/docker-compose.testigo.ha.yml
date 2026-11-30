@@ -1,0 +1,13 @@
+# Se añade a docker-compose.testigo.yml tras migrar a Patroni. Antes, copiar el certificado del monitor con el
+# dueño de Prometheus (usuario 65534), una sola vez:
+#   sudo mkdir -p /etc/clickclak/tls-monitor
+#   sudo install -m 444 ~/pki/ha/monitor/ca.crt ~/pki/ha/monitor/node.crt /etc/clickclak/tls-monitor/
+#   sudo install -o 65534 -g 65534 -m 400 ~/pki/ha/monitor/node.key /etc/clickclak/tls-monitor/
+# Uso (en el testigo, desde monitoreo/):
+#   sudo docker compose -f docker-compose.testigo.yml -f docker-compose.testigo.ha.yml up -d
+services:
+  prometheus:
+    volumes:
+      - ./prometheus/prometheus.ha.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alertas-ha.yml:/etc/prometheus/alertas-ha.yml:ro
+      - /etc/clickclak/tls-monitor:/etc/prometheus/tls:ro

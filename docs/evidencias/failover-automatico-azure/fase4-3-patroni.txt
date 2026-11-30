@@ -1,0 +1,31 @@
+== Patroni en el nodo 1 (Sun Nov 29 23:10:56 HPS 2026)
+ Container clickclak-postgres-1  Recreated
+ Container clickclak-postgres-1  Starting
+ Container clickclak-postgres-1  Started
+ Container clickclak-postgres-1  Waiting
+ Container clickclak-postgres-1  Healthy
+PostgreSQL gestionado por Patroni en marcha.
++ Cluster: clickclak (7713812210557620257) -+-----------+
+| Member | Host     | Role   | State   | TL | Lag in MB |
++--------+----------+--------+---------+----+-----------+
+| nodo1  | 10.0.0.4 | Leader | running |  1 |           |
++--------+----------+--------+---------+----+-----------+
+2026-11-30 04:11:05,857 WARNING: Could not activate Linux watchdog device: Can't open watchdog device: [Errno 2] No such file or directory: '/dev/watchdog'
+2026-11-30 04:11:05,858 INFO: Reaped pid=66, exit status=0
+2026-11-30 04:11:05,860 INFO: Reaped pid=67, exit status=0
+2026-11-30 04:11:06,040 INFO: initialized a new cluster
+2026-11-30 04:11:06,041 INFO: Lock owner: nodo1; I am nodo1
+2026-11-30 04:11:06,178 INFO: Enabled synchronous replication
+2026-11-30 04:11:06,180 INFO: no action. I am (nodo1), the leader with the lock
+Sun Nov 29 23:11:11 HPS 2026
+== Patroni en el nodo 2 (Sun Nov 29 23:11:18 HPS 2026)
+ Container clickclak-postgres-1  Waiting
+ Container clickclak-postgres-1  Healthy
+PostgreSQL gestionado por Patroni en marcha.
++ Cluster: clickclak (7713812210557620257) ----+----+-----------+
+| Member | Host     | Role         | State     | TL | Lag in MB |
++--------+----------+--------------+-----------+----+-----------+
+| nodo1  | 10.0.0.4 | Leader       | running   |  1 |           |
+| nodo2  | 10.0.0.5 | Sync Standby | streaming |    |         0 |
++--------+----------+--------------+-----------+----+-----------+
+Sun Nov 29 23:13:11 HPS 2026

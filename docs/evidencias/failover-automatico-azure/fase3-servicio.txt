@@ -1,0 +1,15 @@
+== el servicio actual sigue igual (Sun Nov 29 22:36:04 HPS 2026)
+salud publica: 200
+clickclak-etcd-etcd-1 | Up 21 seconds
+clickclak-exportadores-cadvisor-1 | Up 5 hours (healthy)
+clickclak-backend-1 | Up 5 hours (healthy)
+clickclak-proxy-1 | Up 5 hours
+clickclak-frontend-admin-1 | Up 5 hours (healthy)
+clickclak-frontend-campo-1 | Up 5 hours (healthy)
+clickclak-postgres-1 | Up 5 hours (healthy)
+clickclak-exportadores-node-exporter-1 | Up 5 hours
+clickclak-exportadores-postgres-exporter-1 | Up 5 hours
+Mem:            3906        1338         216          32        2682        2567
+f
+Mem:            3906         900        1396           4        1865        3006
+clickclak-etcd-etcd-1 | Up 28 seconds

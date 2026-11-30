@@ -1,0 +1,84 @@
+# Observabilidad del laboratorio (hace de testigo). Reutiliza las alertas y el aprovisionamiento de
+# producción y añade los de Patroni y etcd. Usar junto con lab, app y web.
+#   Grafana:      http://localhost:13000   usuario admin, clave LAB_GRAFANA_CLAVE de .env.example
+#   Prometheus:   http://localhost:19090
+#   Alertmanager: http://localhost:19093
+# No se incluyen node-exporter ni cAdvisor: en Docker Desktop no representan a las VM.
+x-exportador: &exportador
+  image: quay.io/prometheuscommunity/postgres-exporter:v0.15.0
+  restart: unless-stopped
+  mem_limit: 64m
+  volumes:
+    - ./certs/ca.crt:/certs/ca.crt:ro
+
+services:
+  # Prometheus corre sin privilegios (usuario 65534) y la clave solo la lee su dueño: se copia a un
+  # volumen con ese dueño en vez de abrir sus permisos.
+  prometheus-tls:
+    image: postgis/postgis:16-3.7
+    entrypoint: ["sh", "-c"]
+    command:
+      - install -m 444 /origen/ca.crt /origen/monitor.crt /destino/ && install -o 65534 -g 65534 -m 400 /origen/monitor.key /destino/
+    volumes:
+      - ./certs:/origen:ro
+      - prometheus_tls:/destino
+
+  exportador1:
+    <<: *exportador
+    environment:
+      DATA_SOURCE_NAME: postgresql://monitoreo:${LAB_METRICAS_CLAVE:?}@pg-nodo1:5432/clickclak?sslmode=verify-full&sslrootcert=/certs/ca.crt
+  exportador2:
+    <<: *exportador
+    environment:
+      DATA_SOURCE_NAME: postgresql://monitoreo:${LAB_METRICAS_CLAVE:?}@pg-nodo2:5432/clickclak?sslmode=verify-full&sslrootcert=/certs/ca.crt
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    restart: unless-stopped
+    mem_limit: 512m
+    ports: ["127.0.0.1:19090:9090"]
+    volumes:
+      - ./monitor/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../monitoreo/prometheus/alertas.yml:/etc/prometheus/alertas.yml:ro
+      - ./monitor/alertas-ha.yml:/etc/prometheus/alertas-ha.yml:ro
+      - prometheus_tls:/etc/prometheus/tls:ro
+    depends_on:
+      prometheus-tls:
+        condition: service_completed_successfully
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    restart: unless-stopped
+    mem_limit: 64m
+    ports: ["127.0.0.1:19093:9093"]
+    volumes:
+      - ../monitoreo/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.25.0
+    restart: unless-stopped
+    mem_limit: 64m
+    command: ["--config.file=/etc/blackbox/blackbox.yml"]
+    volumes:
+      - ../monitoreo/blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    restart: unless-stopped
+    mem_limit: 256m
+    ports: ["127.0.0.1:13000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${LAB_GRAFANA_CLAVE:?}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/failover.json
+    volumes:
+      - ../monitoreo/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitor/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]
+
+volumes:
+  prometheus_tls:
