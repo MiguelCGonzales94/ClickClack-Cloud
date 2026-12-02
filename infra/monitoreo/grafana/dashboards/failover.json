@@ -30,7 +30,17 @@
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "nan",
+                "result": {
+                  "text": "SIN DATOS"
+                }
+              }
+            }
+          ],
           "max": 100,
           "min": 0,
           "thresholds": {
@@ -80,7 +90,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(100 - avg by (nodo) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100) and on(nodo) (up{job=\"nodos\"} == 1)",
+          "expr": "(100 - avg by (nodo) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100) and on(nodo) (up{job=\"nodos\"} == 1) or on(nodo) ((up{job=\"nodos\"} == 0) * NaN)",
           "legendFormat": "{{nodo}}",
           "refId": "A",
           "instant": true,
@@ -100,7 +110,17 @@
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "nan",
+                "result": {
+                  "text": "SIN DATOS"
+                }
+              }
+            }
+          ],
           "max": 100,
           "min": 0,
           "thresholds": {
@@ -150,7 +170,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "((1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100) and on(nodo) (up{job=\"nodos\"} == 1)",
+          "expr": "((1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100) and on(nodo) (up{job=\"nodos\"} == 1) or on(nodo) ((up{job=\"nodos\"} == 0) * NaN)",
           "legendFormat": "{{nodo}}",
           "refId": "A",
           "instant": true,
