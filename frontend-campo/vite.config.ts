@@ -7,17 +7,33 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
+      // Los iconos viven en /public y se precachean con el resto (globPatterns incluye png/ico).
+      includeAssets: ["favicon.ico", "apple-touch-icon.png"],
       manifest: {
+        id: "/",
         name: "ClickClak — Marcación",
         short_name: "ClickClak",
+        description: "Registro de asistencia en campo con huella o rostro.",
+        lang: "es",
         start_url: "/",
+        scope: "/",
         display: "standalone",
-        background_color: "#ffffff",
+        orientation: "portrait",
+        background_color: "#10192C",
         theme_color: "#10192C",
-        icons: [],
+        // Sin iconos 192/512 Chrome no considera la app instalable: "Añadir a pantalla de inicio"
+        // crea un simple acceso directo que abre el navegador con barra de URL.
+        icons: [
+          { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "icon-maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
+          { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        ],
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
+        // Las llamadas al backend nunca deben resolverse con el index.html del fallback offline.
+        navigateFallbackDenylist: [/^\/api\//],
       },
     }),
   ],

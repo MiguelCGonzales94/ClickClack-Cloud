@@ -10,6 +10,8 @@ import {
   sincronizarMarcacionesPendientes,
 } from "../offline/colaMarcaciones";
 import type { MarcacionOffline } from "../offline/baseDatos";
+import { guardarCache, leerCache } from "../offline/cacheLocal";
+import { capturarUbicacion, mensajeErrorUbicacion } from "../offline/ubicacion";
 import { servicioAgenda } from "../services/servicioAgenda";
 import { servicioAutenticacion } from "../services/servicioAutenticacion";
 import { servicioDispositivos } from "../services/servicioDispositivos";
@@ -60,30 +62,90 @@ export function PaginaAgenda() {
   const [sincronizandoCola, setSincronizandoCola] = useState(false);
   const [avisoOffline, setAvisoOffline] = useState<string | null>(null);
   const [errorMarcacion, setErrorMarcacion] = useState<string | null>(null);
+  const [enLinea, setEnLinea] = useState(navigator.onLine);
+  const [datosDeCache, setDatosDeCache] = useState(false);
   const sincronizandoRef = useRef(false);
+  const hayPendientesRef = useRef(false);
+
+  useEffect(() => {
+    const alternar = () => setEnLinea(navigator.onLine);
+    window.addEventListener("online", alternar);
+    window.addEventListener("offline", alternar);
+    return () => {
+      window.removeEventListener("online", alternar);
+      window.removeEventListener("offline", alternar);
+    };
+  }, []);
 
   const refrescarCola = useCallback(async () => {
     if (!usuarioId) return;
     setMarcacionesOffline(await listarMarcacionesOffline(usuarioId));
   }, [usuarioId]);
 
+  // Agenda y dispositivo se piden al servidor y se copian a IndexedDB. Sin red (o con el servidor
+  // caído) se usa la última copia: marcar NO puede depender de poder consultar al servidor ahora.
+  // Cada petición es independiente: que falle la agenda no debe dejar sin dispositivo para marcar.
   useEffect(() => {
     if (!token || !usuarioId) return;
-    setCargando(true);
-    Promise.all([
-      servicioAgenda.obtenerMiAgenda(token),
-      servicioDispositivos.listarMios(token),
-      listarMarcacionesOffline(usuarioId),
-    ])
-      .then(([agenda, dispositivosActivos, marcacionesLocales]) => {
-        setAsignaciones(agenda);
-        setDispositivos(dispositivosActivos);
-        setMarcacionesOffline(marcacionesLocales);
-      })
-      .catch((err) => {
-        setError(err instanceof ErrorHttp ? err.message : "No se pudo cargar la información inicial");
-      })
-      .finally(() => setCargando(false));
+    let cancelado = false;
+
+    async function cargar(id: number, tokenActual: string) {
+      setCargando(true);
+      setError(null);
+      const [resAgenda, resDispositivos, marcacionesLocales] = await Promise.all([
+        servicioAgenda.obtenerMiAgenda(tokenActual).then(
+          (valor) => ({ ok: true as const, valor }),
+          (err: unknown) => ({ ok: false as const, err }),
+        ),
+        servicioDispositivos.listarMios(tokenActual).then(
+          (valor) => ({ ok: true as const, valor }),
+          (err: unknown) => ({ ok: false as const, err }),
+        ),
+        listarMarcacionesOffline(id),
+      ]);
+      if (cancelado) return;
+
+      let usoCache = false;
+      let mensajeError: string | null = null;
+
+      if (resAgenda.ok) {
+        setAsignaciones(resAgenda.valor);
+        void guardarCache("agenda", id, resAgenda.valor);
+      } else {
+        const copia = await leerCache<RespuestaAsignacion[]>("agenda", id);
+        if (copia) {
+          setAsignaciones(copia.datos);
+          usoCache = true;
+        } else {
+          mensajeError =
+            resAgenda.err instanceof ErrorHttp
+              ? resAgenda.err.message
+              : "Sin conexión y sin agenda guardada. Conéctate una vez para descargarla.";
+        }
+      }
+
+      if (resDispositivos.ok) {
+        setDispositivos(resDispositivos.valor);
+        void guardarCache("dispositivos", id, resDispositivos.valor);
+      } else {
+        const copia = await leerCache<RespuestaDispositivo[]>("dispositivos", id);
+        if (copia) {
+          setDispositivos(copia.datos);
+          usoCache = true;
+        }
+      }
+
+      if (cancelado) return;
+      setDatosDeCache(usoCache);
+      setError(mensajeError);
+      setMarcacionesOffline(marcacionesLocales);
+      setCargando(false);
+    }
+
+    void cargar(usuarioId, token);
+    return () => {
+      cancelado = true;
+    };
   }, [token, usuarioId]);
 
   const sincronizarCola = useCallback(async () => {
@@ -96,7 +158,11 @@ export function PaginaAgenda() {
     try {
       const resumen = await sincronizarMarcacionesPendientes(token, usuarioId);
       await refrescarCola();
-      if (resumen.sincronizadas > 0) {
+      if (resumen.sesionVencida) {
+        setAvisoOffline(
+          "Tu sesión venció. Cierra sesión e inicia de nuevo con conexión para enviar las marcaciones pendientes (no se pierden).",
+        );
+      } else if (resumen.sincronizadas > 0) {
         setAvisoOffline(
           `${resumen.sincronizadas} marcación${resumen.sincronizadas === 1 ? "" : "es"} sincronizada${
             resumen.sincronizadas === 1 ? "" : "s"
@@ -114,18 +180,29 @@ export function PaginaAgenda() {
     return () => window.clearInterval(intervalo);
   }, []);
 
+  // Sincroniza al volver la red. El evento "online" es poco fiable en móviles (a veces no se dispara
+  // al recuperar datos), por eso además se reintenta al volver a la app y cada 30 s con pendientes.
   useEffect(() => {
     if (!token || !usuarioId) return;
-    const manejarOnline = () => {
-      void sincronizarCola();
+    const intentar = () => {
+      if (navigator.onLine) void sincronizarCola();
+    };
+    const alVolverAVer = () => {
+      if (document.visibilityState === "visible") intentar();
     };
 
-    window.addEventListener("online", manejarOnline);
-    if (navigator.onLine) {
-      void sincronizarCola();
-    }
+    window.addEventListener("online", intentar);
+    document.addEventListener("visibilitychange", alVolverAVer);
+    intentar();
+    const intervalo = window.setInterval(() => {
+      if (hayPendientesRef.current) intentar();
+    }, 30000);
 
-    return () => window.removeEventListener("online", manejarOnline);
+    return () => {
+      window.removeEventListener("online", intentar);
+      document.removeEventListener("visibilitychange", alVolverAVer);
+      window.clearInterval(intervalo);
+    };
   }, [sincronizarCola, token, usuarioId]);
 
   const asignacionPrincipal = useMemo(
@@ -167,7 +244,7 @@ export function PaginaAgenda() {
     );
   }
 
-  function solicitarMarcacion(tipo: TipoMarca) {
+  async function solicitarMarcacion(tipo: TipoMarca) {
     setErrorMarcacion(null);
     setAvisoOffline(null);
     setResultadoMarcacion(null);
@@ -179,7 +256,11 @@ export function PaginaAgenda() {
 
     const dispositivo = dispositivos[0];
     if (!dispositivo) {
-      setErrorMarcacion("No hay un dispositivo activo asociado a tu cuenta.");
+      setErrorMarcacion(
+        navigator.onLine
+          ? "No hay un dispositivo activo asociado a tu cuenta."
+          : "Aún no se descargaron los datos de tu dispositivo. Conéctate una vez para poder marcar sin red.",
+      );
       return;
     }
 
@@ -189,44 +270,46 @@ export function PaginaAgenda() {
     }
 
     setCapturando(tipo);
-    navigator.geolocation.getCurrentPosition(
-      async (posicion) => {
-        const solicitud = {
-          uuidCliente: crearUuidCliente(),
-          usuarioId,
-          dispositivoId: dispositivo.id,
-          tipoEvento: tipo,
-          horaEvento: new Date().toISOString(),
-          latitud: posicion.coords.latitude,
-          longitud: posicion.coords.longitude,
-          precisionMetros: posicion.coords.accuracy,
-        };
+    try {
+      // La hora se fija al pulsar, no al terminar de obtener el GPS ni al sincronizar.
+      const horaEvento = new Date().toISOString();
+      let posicion: GeolocationPosition;
+      try {
+        posicion = await capturarUbicacion();
+      } catch (errUbicacion) {
+        setErrorMarcacion(mensajeErrorUbicacion(errUbicacion));
+        return;
+      }
 
-        try {
-          if (!navigator.onLine) {
-            await guardarMarcacionOffline(tipo, solicitud);
-            return;
-          }
+      const solicitud = {
+        uuidCliente: crearUuidCliente(),
+        usuarioId,
+        dispositivoId: dispositivo.id,
+        tipoEvento: tipo,
+        horaEvento,
+        latitud: posicion.coords.latitude,
+        longitud: posicion.coords.longitude,
+        precisionMetros: posicion.coords.accuracy,
+      };
 
-          const marcacion = await servicioMarcaciones.registrar(token, solicitud);
-          setResultadoMarcacion(marcacion);
-          await refrescarCola();
-        } catch (err) {
-          if (esErrorReintentable(err)) {
-            await guardarMarcacionOffline(tipo, solicitud, err);
-            return;
-          }
-          setErrorMarcacion(mensajeDeError(err));
-        } finally {
-          setCapturando(null);
+      try {
+        if (!navigator.onLine) {
+          await guardarMarcacionOffline(tipo, solicitud);
+          return;
         }
-      },
-      () => {
-        setErrorMarcacion("No se pudo obtener la ubicación. Revisa el permiso del navegador.");
-        setCapturando(null);
-      },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
-    );
+        const marcacion = await servicioMarcaciones.registrar(token, solicitud);
+        setResultadoMarcacion(marcacion);
+        await refrescarCola();
+      } catch (err) {
+        if (esErrorReintentable(err)) {
+          await guardarMarcacionOffline(tipo, solicitud, err);
+          return;
+        }
+        setErrorMarcacion(mensajeDeError(err));
+      }
+    } finally {
+      setCapturando(null);
+    }
   }
 
   const dispositivoPrincipal = dispositivos[0];
@@ -255,6 +338,8 @@ export function PaginaAgenda() {
   const pendientesOffline = marcacionesOffline.filter(
     (marcacion) => marcacion.estado === "PENDIENTE" || marcacion.estado === "ERROR",
   ).length;
+
+  hayPendientesRef.current = pendientesOffline > 0;
 
   const ultimasMarcacionesOffline = marcacionesOffline.slice(0, 3);
 
@@ -298,6 +383,14 @@ export function PaginaAgenda() {
       </header>
 
       <main className="max-w-lg mx-auto px-4 py-5 flex flex-col gap-4 -mt-3">
+        {(!enLinea || datosDeCache) && (
+          <p className="rounded-sm border border-[#F0D9A0] bg-[#FFF4DB] px-4 py-3 text-sm text-[#7A4B00]">
+            {!enLinea
+              ? "Sin conexión. Puedes marcar igual: la ubicación se toma con el GPS del teléfono y la marcación se enviará sola cuando vuelva la señal."
+              : "No se pudo actualizar con el servidor; se muestran los últimos datos guardados."}
+          </p>
+        )}
+
         <section className="bg-superficie rounded-sm border border-[#DEE5F0] shadow-[0_14px_34px_rgba(20,30,70,0.10)] p-5">
           <div className="flex items-start justify-between gap-4">
             <div>

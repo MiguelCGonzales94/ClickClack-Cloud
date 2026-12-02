@@ -1,10 +1,54 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Icono } from "../components/Iconos";
 import { ErrorHttp } from "../services/clienteApi";
 import { servicioAutenticacion } from "../services/servicioAutenticacion";
 import { servicioWebAuthn, soportaWebAuthn } from "../services/servicioWebAuthn";
 import { useSesion } from "../store/ContextoSesion";
+
+/**
+ * El login biométrico necesita al backend: es él quien emite el desafío WebAuthn y quien firma el JWT
+ * al verificar la aserción. Sin red no hay forma legítima de completarlo, así que se avisa con
+ * claridad en vez de dejar que el fetch falle con un mensaje genérico.
+ */
+const MENSAJE_SIN_CONEXION =
+  "Sin conexión. Para iniciar sesión necesitas internet; si ya tenías la sesión abierta, sigue disponible y tus marcaciones se guardan para sincronizarse después.";
+
+function mensajeErrorBiometria(err: unknown): string {
+  if (err instanceof ErrorHttp) {
+    return err.message;
+  }
+  if (!navigator.onLine || err instanceof TypeError) {
+    // fetch() rechaza con TypeError cuando no hay red o el servidor no responde.
+    return MENSAJE_SIN_CONEXION;
+  }
+  if (err instanceof DOMException) {
+    if (err.name === "NotAllowedError" || err.name === "AbortError") {
+      return "Verificación cancelada o sin respuesta. Vuelve a intentarlo y confirma con tu huella o rostro.";
+    }
+    if (err.name === "InvalidStateError") {
+      return "Este dispositivo ya está registrado para otra cuenta o no tiene una credencial válida.";
+    }
+    if (err.name === "SecurityError") {
+      return "El dominio de la aplicación no coincide con el registrado para el acceso biométrico.";
+    }
+  }
+  return "No se pudo completar la autenticación biométrica";
+}
+
+function useEnLinea(): boolean {
+  const [enLinea, setEnLinea] = useState(navigator.onLine);
+  useEffect(() => {
+    const alternar = () => setEnLinea(navigator.onLine);
+    window.addEventListener("online", alternar);
+    window.addEventListener("offline", alternar);
+    return () => {
+      window.removeEventListener("online", alternar);
+      window.removeEventListener("offline", alternar);
+    };
+  }, []);
+  return enLinea;
+}
 
 export function PaginaInicioSesion() {
   const [correo, setCorreo] = useState("");
@@ -16,6 +60,7 @@ export function PaginaInicioSesion() {
   const navegar = useNavigate();
 
   const compatibleConWebAuthn = soportaWebAuthn();
+  const enLinea = useEnLinea();
 
   async function manejarEnvio(evento: FormEvent) {
     evento.preventDefault();
@@ -27,7 +72,7 @@ export function PaginaInicioSesion() {
       iniciarSesion({ token: respuestaLogin.token, perfil });
       navegar("/agenda", { replace: true });
     } catch (err) {
-      setError(err instanceof ErrorHttp ? err.message : "No se pudo conectar con el servidor");
+      setError(err instanceof ErrorHttp ? err.message : MENSAJE_SIN_CONEXION);
     } finally {
       setEnviando(false);
     }
@@ -39,6 +84,10 @@ export function PaginaInicioSesion() {
       setError("Ingresa tu correo corporativo para continuar con huella o rostro");
       return;
     }
+    if (!navigator.onLine) {
+      setError(MENSAJE_SIN_CONEXION);
+      return;
+    }
     setAutenticandoBiometria(true);
     try {
       const respuestaLogin = await servicioWebAuthn.autenticar(correo);
@@ -46,7 +95,7 @@ export function PaginaInicioSesion() {
       iniciarSesion({ token: respuestaLogin.token, perfil });
       navegar("/agenda", { replace: true });
     } catch (err) {
-      setError(err instanceof ErrorHttp ? err.message : "No se pudo completar la autenticación biométrica");
+      setError(mensajeErrorBiometria(err));
     } finally {
       setAutenticandoBiometria(false);
     }
@@ -115,6 +164,12 @@ export function PaginaInicioSesion() {
               ¿Olvidaste tu contraseña?
             </Link>
           </div>
+
+          {!enLinea && !error && (
+            <p className="text-sm text-[#7A4B00] bg-[#FFF4DB] border border-[#F0D9A0] rounded-sm px-3 py-2">
+              Estás sin conexión. Necesitas internet para iniciar sesión.
+            </p>
+          )}
 
           {error && (
             <p className="text-sm text-peligroTexto bg-peligroFondo border border-peligro/30 rounded-sm px-3 py-2">

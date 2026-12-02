@@ -7,6 +7,8 @@ export interface ResumenSincronizacion {
   sincronizadas: number;
   conError: number;
   pendientes: number;
+  /** El token venció o fue revocado: hay que volver a iniciar sesión (con red) para poder sincronizar. */
+  sesionVencida: boolean;
 }
 
 export function esErrorReintentable(error: unknown): boolean {
@@ -75,6 +77,7 @@ export async function sincronizarMarcacionesPendientes(
 
   let sincronizadas = 0;
   let conError = 0;
+  let sesionVencida = false;
 
   for (const marcacion of candidatas) {
     if (!marcacion.id) continue;
@@ -104,6 +107,7 @@ export async function sincronizarMarcacionesPendientes(
       conError += 1;
 
       if (error instanceof ErrorHttp && (error.status === 401 || error.status === 403)) {
+        sesionVencida = true;
         break;
       }
     }
@@ -113,5 +117,6 @@ export async function sincronizarMarcacionesPendientes(
     sincronizadas,
     conError,
     pendientes: await contarMarcacionesPendientes(usuarioId),
+    sesionVencida,
   };
 }
