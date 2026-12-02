@@ -19,8 +19,11 @@ FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
-# curl solo para el HEALTHCHECK. El proceso corre sin privilegios (usuario clickclak).
-RUN apk add --no-cache curl \
+# apk upgrade trae los parches de Alpine (p. ej. OpenSSL) que la imagen base aún no incluye, igual que
+# en frontend-campo (OWASP A06). curl solo para el HEALTHCHECK. El proceso corre sin privilegios
+# (usuario clickclak).
+RUN apk upgrade --no-cache \
+    && apk add --no-cache curl \
     && addgroup -S clickclak \
     && adduser -S clickclak -G clickclak
 
