@@ -1,0 +1,189 @@
+# Despliegue continuo a Azure: tras un push a main con el CI en verde, actualiza los DOS nodos de
+# aplicación, UNO POR VEZ (nodo 1 y luego nodo 2), para que el balanceador siempre tenga un nodo
+# sirviendo. Si el nodo 1 falla (se revierte solo), el nodo 2 no se toca.
+#
+# Solo actualiza backend, frontends y proxy. PostgreSQL/Patroni y etcd NO se tocan: sus cambios
+# siguen siendo manuales (infra/scripts/desplegar-ha.sh). Preparación única y rollback: docs/despliegue-continuo.md
+#
+# Seguridad (el repositorio es público):
+#   - Solo corre con push a main o a mano (workflow_dispatch); nunca con pull requests.
+#   - Los secretos viven en el environment «produccion», que puede exigir aprobación manual.
+#   - La llave SSH es exclusiva de este despliegue y las llaves de host van fijadas (sin confiar en la primera vez).
+name: desplegar
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "frontend-admin/**"
+      - "frontend-campo/**"
+      - "infra/nginx/**"
+      - "infra/docker-compose.ha.yml"
+      - "infra/scripts/actualizar-app.sh"
+      - ".github/workflows/desplegar.yml"
+  workflow_dispatch:
+    inputs:
+      nodos:
+        description: "Nodos a actualizar (siempre en orden)"
+        type: choice
+        options: [ambos, nodo1, nodo2]
+        default: ambos
+      forzar:
+        description: "Desplegar aunque la comprobación previa del clúster falle (solo emergencias)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Nunca dos despliegues a la vez; si llega otro push, espera su turno (no se cancela el que está en curso).
+concurrency:
+  group: desplegar-produccion
+  cancel-in-progress: false
+
+env:
+  DEPLOY_HOST: ${{ vars.DEPLOY_HOST || 'clickclak-utp.chilecentral.cloudapp.azure.com' }}
+  DEPLOY_USER: ${{ vars.DEPLOY_USER || 'azureuser' }}
+  DEPLOY_DIR: ${{ vars.DEPLOY_DIR || 'clickclak' }}
+
+jobs:
+  # No se despliega un commit cuyo CI está en rojo. Espera a los workflows de ese mismo commit.
+  verificar-ci:
+    name: CI en verde para este commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      nodos: ${{ steps.nodos.outputs.nodos }}
+    steps:
+      - name: Elegir los nodos
+        id: nodos
+        env:
+          NODOS: ${{ inputs.nodos || 'ambos' }}
+        run: |
+          case "$NODOS" in
+            nodo1) lista="nodo1" ;;
+            nodo2) lista="nodo2" ;;
+            *)     lista="nodo1 nodo2" ;;
+          esac
+          echo "Nodos a actualizar, en este orden: $lista"
+          echo "nodos=$lista" >> "$GITHUB_OUTPUT"
+
+      - name: Esperar al CI del commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          # Margen para que arranquen en paralelo los demás workflows de este push.
+          sleep 45
+          for intento in $(seq 1 100); do
+            gh run list --commit "$SHA" --limit 50 --json name,status,conclusion > runs.json
+            jq -r '.[] | select(.name != "desplegar") | "\(.name): \(.status) \(.conclusion)"' runs.json
+            fallos=$(jq '[.[] | select(.name != "desplegar" and .status == "completed" and (.conclusion | IN("failure","cancelled","timed_out","startup_failure","action_required")))] | length' runs.json)
+            pendientes=$(jq '[.[] | select(.name != "desplegar" and .status != "completed")] | length' runs.json)
+            if [ "$fallos" -gt 0 ]; then
+              echo "::error::El CI de este commit tiene $fallos workflow(s) en rojo: no se despliega."
+              exit 1
+            fi
+            if [ "$pendientes" -eq 0 ]; then
+              echo "CI en verde: se puede desplegar."
+              exit 0
+            fi
+            echo "--- $pendientes workflow(s) en curso; reintento en 15 s ($intento/100)"
+            sleep 15
+          done
+          echo "::error::El CI no terminó a tiempo."
+          exit 1
+
+  desplegar:
+    name: Actualizar nodos
+    needs: verificar-ci
+    runs-on: ubuntu-24.04
+    # Con reglas de protección (revisores) este environment pide UNA aprobación antes de tocar producción.
+    environment: produccion
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Preparar SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$SSH_PRIVATE_KEY" ] || [ -z "$SSH_KNOWN_HOSTS" ]; then
+            echo "::error::Faltan los secretos SSH_PRIVATE_KEY y/o SSH_KNOWN_HOSTS del environment «produccion». Ver docs/despliegue-continuo.md."
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/despliegue
+          chmod 600 ~/.ssh/despliegue
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # Cada nodo se alcanza por un puerto NAT del balanceador: 2201 -> nodo 1, 2202 -> nodo 2.
+          {
+            echo "Host *"
+            echo "  HostName ${DEPLOY_HOST}"
+            echo "  User ${DEPLOY_USER}"
+            echo "  IdentityFile ~/.ssh/despliegue"
+            echo "  IdentitiesOnly yes"
+            echo "  BatchMode yes"
+            echo "  StrictHostKeyChecking yes"
+            echo "  ConnectTimeout 20"
+            echo "  ServerAliveInterval 30"
+            echo "  ServerAliveCountMax 10"
+            echo "Host nodo1"
+            echo "  Port 2201"
+            echo "Host nodo2"
+            echo "  Port 2202"
+          } > ~/.ssh/config
+          chmod 600 ~/.ssh/config
+
+      # Uno tras otro. Si un nodo falla (el script lo revierte solo), el bucle se detiene y el siguiente NO se toca.
+      - name: Actualizar los nodos en orden
+        env:
+          NODOS: ${{ needs.verificar-ci.outputs.nodos }}
+          FORZAR: ${{ inputs.forzar && '1' || '0' }}
+        run: |
+          # Los $VAR dentro de las órdenes de ssh se expanden aquí (cliente) a propósito: son el SHA, 0/1 y el
+          # directorio validado más abajo.
+          set -eu
+          case "$DEPLOY_DIR" in
+            ''|*[!A-Za-z0-9._/-]*) echo "::error::DEPLOY_DIR tiene caracteres no permitidos."; exit 1 ;;
+          esac
+          for nodo in $NODOS; do
+            echo "::group::$nodo: conexión"
+            ssh "$nodo" "DEPLOY_DIR=$DEPLOY_DIR sh -s" <<'REMOTO'
+          echo "Conectado a $(hostname)"
+          [ -d "$HOME/$DEPLOY_DIR/infra" ] || { echo "No existe ~/$DEPLOY_DIR/infra en el nodo" >&2; exit 1; }
+          [ -f "$HOME/$DEPLOY_DIR/infra/.env" ] || { echo "Falta infra/.env en el nodo" >&2; exit 1; }
+          REMOTO
+            echo "::endgroup::"
+
+            # Se envía exactamente el commit (git archive): no depende de que la VM tenga git ni salida a GitHub.
+            # Solo sobrescribe archivos versionados; infra/.env, .env.etcd y los propios de cada nodo no están en el commit.
+            echo "::group::$nodo: enviar el código ($GITHUB_SHA)"
+            git archive --format=tar.gz "$GITHUB_SHA" backend frontend-admin frontend-campo infra \
+              | ssh "$nodo" "tar -xzf - -C ~/$DEPLOY_DIR"
+            echo "::endgroup::"
+
+            echo "::group::$nodo: construir, recrear, probar (y revertir si falla)"
+            ssh "$nodo" "cd ~/$DEPLOY_DIR/infra && FORZAR=$FORZAR sh scripts/actualizar-app.sh $GITHUB_SHA" \
+              || { echo "::error::La actualización de $nodo falló. Los nodos siguientes no se tocaron."; exit 1; }
+            echo "::endgroup::"
+          done
+
+  # Comprobación desde fuera, como un usuario real, después de actualizar los nodos.
+  verificar-publico:
+    name: Comprobación pública
+    needs: desplegar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Sondeo público
+        run: |
+          curl -fsS --retry 6 --retry-delay 5 --retry-all-errors "https://${DEPLOY_HOST}/salud"; echo
+          curl -fsS --retry 3 --retry-delay 5 "https://${DEPLOY_HOST}/manifest.webmanifest" | jq -e '.icons | length > 0' > /dev/null \
+            && echo "PWA: el manifest declara iconos."
