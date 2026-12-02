@@ -46,7 +46,8 @@
               }
             ]
           },
-          "unit": "percent"
+          "unit": "percent",
+          "noValue": "SIN DATOS"
         },
         "overrides": []
       },
@@ -79,9 +80,11 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 - avg by (nodo) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100",
+          "expr": "(100 - avg by (nodo) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100) and on(nodo) (up{job=\"nodos\"} == 1)",
           "legendFormat": "{{nodo}}",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "title": "CPU (%)",
@@ -113,7 +116,8 @@
               }
             ]
           },
-          "unit": "percent"
+          "unit": "percent",
+          "noValue": "SIN DATOS"
         },
         "overrides": []
       },
@@ -146,9 +150,11 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100",
+          "expr": "((1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100) and on(nodo) (up{job=\"nodos\"} == 1)",
           "legendFormat": "{{nodo}}",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "title": "Memoria RAM usada (%)",
@@ -844,7 +850,8 @@
             ]
           },
           "unit": "mbytes",
-          "min": 0
+          "min": 0,
+          "noValue": "SIN DATOS"
         },
         "overrides": [
           {
@@ -986,7 +993,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "label_replace(container_memory_working_set_bytes{job=\"contenedores\",nodo=\"nodo1\",name=~\"clickclak.*\"} / 1024 / 1024, \"contenedor\", \"$1\", \"name\", \"clickclak-(?:etcd-|exportadores-)?(.+)-1\")",
+          "expr": "(label_replace(container_memory_working_set_bytes{job=\"contenedores\",nodo=\"nodo1\",name=~\"clickclak.*\"} / 1024 / 1024, \"contenedor\", \"$1\", \"name\", \"clickclak-(?:etcd-|exportadores-)?(.+)-1\")) and on(nodo) (up{job=\"contenedores\"} == 1)",
           "legendFormat": "{{contenedor}}",
           "refId": "A",
           "instant": true,
@@ -1025,7 +1032,8 @@
             ]
           },
           "unit": "mbytes",
-          "min": 0
+          "min": 0,
+          "noValue": "SIN DATOS"
         },
         "overrides": [
           {
@@ -1167,7 +1175,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "label_replace(container_memory_working_set_bytes{job=\"contenedores\",nodo=\"nodo2\",name=~\"clickclak.*\"} / 1024 / 1024, \"contenedor\", \"$1\", \"name\", \"clickclak-(?:etcd-|exportadores-)?(.+)-1\")",
+          "expr": "(label_replace(container_memory_working_set_bytes{job=\"contenedores\",nodo=\"nodo2\",name=~\"clickclak.*\"} / 1024 / 1024, \"contenedor\", \"$1\", \"name\", \"clickclak-(?:etcd-|exportadores-)?(.+)-1\")) and on(nodo) (up{job=\"contenedores\"} == 1)",
           "legendFormat": "{{contenedor}}",
           "refId": "A",
           "instant": true,
