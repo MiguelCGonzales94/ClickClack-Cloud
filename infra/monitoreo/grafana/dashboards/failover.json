@@ -62,7 +62,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 20,
+        "h": 24,
         "w": 2,
         "x": 0,
         "y": 0
@@ -90,15 +90,46 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(100 - avg by (nodo) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100) and on(nodo) (up{job=\"nodos\"} == 1) or on(nodo) ((up{job=\"nodos\"} == 0) * NaN)",
-          "legendFormat": "{{nodo}}",
+          "expr": "max by (nodo) ((100 - avg by (nodo) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100) and on(nodo) (up{job=\"nodos\"} == 1) or on(nodo) ((up{job=\"nodos\"} == 0) * NaN))",
           "refId": "A",
           "instant": true,
-          "range": false
+          "range": false,
+          "format": "table"
         }
       ],
       "title": "CPU (%)",
-      "type": "gauge"
+      "type": "gauge",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "nodo"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "nodo",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "Value",
+                "handlerKey": "field.value"
+              },
+              {
+                "fieldName": "Time",
+                "handlerKey": "__ignore"
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "datasource": {
@@ -142,7 +173,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 20,
+        "h": 24,
         "w": 2,
         "x": 2,
         "y": 0
@@ -170,15 +201,46 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "((1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100) and on(nodo) (up{job=\"nodos\"} == 1) or on(nodo) ((up{job=\"nodos\"} == 0) * NaN)",
-          "legendFormat": "{{nodo}}",
+          "expr": "max by (nodo) (((1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100) and on(nodo) (up{job=\"nodos\"} == 1) or on(nodo) ((up{job=\"nodos\"} == 0) * NaN))",
           "refId": "A",
           "instant": true,
-          "range": false
+          "range": false,
+          "format": "table"
         }
       ],
       "title": "Memoria RAM usada (%)",
-      "type": "gauge"
+      "type": "gauge",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "nodo"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "nodo",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "Value",
+                "handlerKey": "field.value"
+              },
+              {
+                "fieldName": "Time",
+                "handlerKey": "__ignore"
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "datasource": {
@@ -220,7 +282,7 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 12,
+        "w": 6,
         "x": 4,
         "y": 0
       },
@@ -249,20 +311,99 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "up{job=\"backend\"}",
+          "expr": "up{job=\"backend\",nodo=\"nodo1\"}",
           "instant": true,
           "legendFormat": "{{nodo}}",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Backend",
+      "title": "nodo1: Backend",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "text": "CAÍDO"
+                },
+                "1": {
+                  "color": "green",
+                  "text": "ARRIBA"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "SIN DATOS",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 10,
+        "y": 0
+      },
+      "id": 14,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "up{job=\"backend\",nodo=\"nodo2\"}",
+          "instant": true,
+          "legendFormat": "{{nodo}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "nodo2: Backend",
       "type": "stat"
     },
     {
       "gridPos": {
-        "h": 20,
-        "w": 7,
+        "h": 24,
+        "w": 8,
         "x": 16,
         "y": 0
       },
@@ -802,7 +943,7 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 12,
+        "w": 6,
         "x": 4,
         "y": 16
       },
@@ -831,14 +972,172 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "up{job=\"etcd\"}",
+          "expr": "up{job=\"etcd\",nodo=\"nodo1\"}",
           "instant": true,
           "legendFormat": "{{nodo}}",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "etcd (quórum: 2 de 3)",
+      "title": "nodo1: etcd",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "text": "CAÍDO"
+                },
+                "1": {
+                  "color": "green",
+                  "text": "ARRIBA"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "SIN DATOS",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 10,
+        "y": 16
+      },
+      "id": 15,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "up{job=\"etcd\",nodo=\"nodo2\"}",
+          "instant": true,
+          "legendFormat": "{{nodo}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "nodo2: etcd",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "text": "CAÍDO"
+                },
+                "1": {
+                  "color": "green",
+                  "text": "ARRIBA"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "SIN DATOS",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 4,
+        "y": 20
+      },
+      "id": 16,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.2.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "up{job=\"etcd\",nodo=\"testigo\"}",
+          "instant": true,
+          "legendFormat": "{{nodo}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "testigo: etcd (quórum: 2 de 3)",
       "type": "stat"
     },
     {
@@ -988,7 +1287,7 @@
         "h": 13,
         "w": 12,
         "x": 0,
-        "y": 20
+        "y": 24
       },
       "id": 12,
       "options": {
@@ -1013,15 +1312,46 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(label_replace(container_memory_working_set_bytes{job=\"contenedores\",nodo=\"nodo1\",name=~\"clickclak.*\"} / 1024 / 1024, \"contenedor\", \"$1\", \"name\", \"clickclak-(?:etcd-|exportadores-)?(.+)-1\")) and on(nodo) (up{job=\"contenedores\"} == 1)",
-          "legendFormat": "{{contenedor}}",
+          "expr": "max by (contenedor) ((label_replace(container_memory_working_set_bytes{job=\"contenedores\",nodo=\"nodo1\",name=~\"clickclak.*\"} / 1024 / 1024, \"contenedor\", \"$1\", \"name\", \"clickclak-(?:etcd-|exportadores-)?(.+)-1\")) and on(nodo) (up{job=\"contenedores\"} == 1))",
           "refId": "A",
           "instant": true,
-          "range": false
+          "range": false,
+          "format": "table"
         }
       ],
       "title": "Nodo 01 - Memoria RAM por contenedor (MiB)",
-      "type": "gauge"
+      "type": "gauge",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "contenedor"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "contenedor",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "Value",
+                "handlerKey": "field.value"
+              },
+              {
+                "fieldName": "Time",
+                "handlerKey": "__ignore"
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "datasource": {
@@ -1168,9 +1498,9 @@
       },
       "gridPos": {
         "h": 13,
-        "w": 11,
+        "w": 12,
         "x": 12,
-        "y": 20
+        "y": 24
       },
       "id": 13,
       "options": {
@@ -1195,15 +1525,46 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(label_replace(container_memory_working_set_bytes{job=\"contenedores\",nodo=\"nodo2\",name=~\"clickclak.*\"} / 1024 / 1024, \"contenedor\", \"$1\", \"name\", \"clickclak-(?:etcd-|exportadores-)?(.+)-1\")) and on(nodo) (up{job=\"contenedores\"} == 1)",
-          "legendFormat": "{{contenedor}}",
+          "expr": "max by (contenedor) ((label_replace(container_memory_working_set_bytes{job=\"contenedores\",nodo=\"nodo2\",name=~\"clickclak.*\"} / 1024 / 1024, \"contenedor\", \"$1\", \"name\", \"clickclak-(?:etcd-|exportadores-)?(.+)-1\")) and on(nodo) (up{job=\"contenedores\"} == 1))",
           "refId": "A",
           "instant": true,
-          "range": false
+          "range": false,
+          "format": "table"
         }
       ],
       "title": "Nodo 02 - Memoria RAM por contenedor (MiB)",
-      "type": "gauge"
+      "type": "gauge",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "contenedor"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "contenedor",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "Value",
+                "handlerKey": "field.value"
+              },
+              {
+                "fieldName": "Time",
+                "handlerKey": "__ignore"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "refresh": "5s",
@@ -1220,6 +1581,6 @@
   "timezone": "browser",
   "title": "ClickClak: failover automático",
   "uid": "failover",
-  "version": 3,
+  "version": 4,
   "weekStart": ""
 }
